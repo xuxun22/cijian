@@ -390,9 +390,9 @@ curl -sS -X POST "$CIJIAN_API_URL/api/agents/dev/intake" \
 | wiki 复制进 workspace 的信息过时 | 每任务现复制；wiki 维护流程不变（人/二期） |
 | 回退 | 卸 launchd 或 intake 404 即静默停摆，get 侧零损害；cijian 侧改动全部 project-gated |
 
-## 8. 二期展望（2026-11 时点；其中「MR 评论响应」已随 §9 于 2026-12-09 落地）
+## 8. 二期展望（2026-11 时点；其中「MR 评论响应」「CI 红自动修复」已随 §9 于 2026-12-09 落地）
 
-CI 红 pipeline 自动修复、post-merge followup 分支、方案/结果回贴 GitLab issue 评论、
+post-merge followup 分支、方案/结果回贴 GitLab issue 评论、
 按项目付费模型档、多 host、直接提交仓语义、wiki 深度自维护（桩条目已在一期 P4.7，
 二期做 distill/review/lint 与 MR 评论 ingest）。
 
@@ -420,6 +420,10 @@ issue(agent-take) ─每小时─> gate：评论「已接手」+ POST /api/agent
 
 PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{repo,iid,…,notes:[{id,…}]}]}
    └─> dev_tasks(mr={…}, auto=1) → 计划(GLM) → 执行(deepseek) → 推回 MR + 回帖
+
+我们的 PR 的 CI 红了 ─每小时─> gate：intake {mrs:[{repo,iid,…,ci_failure:{pipeline_id,failed_jobs}}]}
+   └─> dev_tasks(mr={…}, auto=1, source_key=…#ci<pipeline_id>) → 计划 → 执行 → 修好推回；
+       连修 CI_AUTO_MAX(2) 轮还是红 → gave_up：停手 + 微信告诉爸爸，gate 不再报工
 ```
 
 ### 9.3 契约（api / agent 同步）
@@ -428,9 +432,13 @@ PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{re
   `auto`（0/1；1=免审批直通）。看板 JSON 返回 `auto` / `mr`。
 - intake 请求可带 `mrs`（与 `issues` 并列）；响应恒定带 `mrs: {created, skipped, busy}`——
   gate 靠这个字段判断 api 版本，没有就不推进评论水位线。
-- MR 迭代 `source_key`：`get-aico/<repo>!<iid>#n<本批最后一条评论id>`；同一 MR 的历次迭代用
+- MR 迭代 `source_key`：`get-aico/<repo>!<iid>#n<本批最后一条评论id>`；CI 红批次是
+  `get-aico/<repo>!<iid>#ci<pipeline_id>`（pipeline id 幂等）；同一 MR 的历次迭代用
   `source_url`（MR 链接）串起来；只取比已处理游标（source_key 里的 n）新的评论；
-  **同一个 MR 同时只允许一轮迭代**（有在跑的迭代 → `busy`，gate 不推进水位线、下小时重送）。
+  **同一个 MR 同时只允许一轮迭代**（有在跑的迭代 → `busy`，gate 不推进评论水位线、下小时重送）。
+- CI 红自动修：`intake.mrs[].ci_failure {pipeline_id, status, failed_jobs[{job,stage,hints}]}`；
+  同一个 MR 连修 `CI_AUTO_MAX`(2) 轮还红 → `gave_up`（api 微信告诉爸爸；gate 记 `ci_gave_up`
+  不再报工，等人来评论或人工改配置）。
 - `dev.task` payload 新字段：`auto`（决定话术与收尾）、`mr`。execute 结果新字段：
   `verify_ok`（true/false/null，null=没有可跑的检查）、`reply_only`（评论只是提问、没改代码，
   提交阶段只回帖）。
@@ -447,7 +455,9 @@ PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{re
   新人类评论算活（已合并/关闭的、别人 MR 的评论都不再报工）。
 - handoff 一次 POST 同时送 issues + mrs；评论水位线 `last_notes` 只在「api 认 mrs 且没有
   busy」时推进（推进早了会丢评论）。
-- gate 侧单测：`agent/test_handoff.py`（6 项，全 mock）。
+- `mr_ci_failures`：agent 自己开的、仍 opened 的 MR 里最新 pipeline `failed` 的（带失败 job
+  名与 trace 提示）；`check` 把 CI 红也算活（`ci_gave_up` 名单里的除外）。
+- gate 侧单测：`agent/test_handoff.py`（9 项，全 mock）。
 
 ### 9.5 上线顺序（防不兼容）
 

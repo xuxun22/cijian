@@ -77,7 +77,7 @@
 |---|---|---|---|
 | issue（group get-aico，`state=opened` + label `agent-take`） | get-dev gate：launchd `com.getdev.agentpoll` → `agent.sh poll-gate --wake` | 每小时整点（`StartCalendarInterval Minute=0`），单次 ~20s | 不在 `state.json` 的新 issue → `agent/handoff.py`：评论「已接手」+ `POST /api/agents/dev/intake` → 建 dev 任务（auto=1）→ GLM 出方案 → **不等批准**直接 deepseek 执行 → 验证过自动开草稿 PR（docs/16 §9，见 [get-mr-loop](get-mr-loop.md)） |
 | MR 评论（agent 自己开的、仍 opened 的） | 同上（自 `state.json.last_notes` 起的人类评论；`assistant/` 与 `agent/` 分支都算自己） | 同上 | intake 带 `mrs` → 新 dev 任务（带 MR 上下文）→ 计划 → 执行 → 推回原 MR + 回帖；直到合并/关闭（12-09 晚落地，修掉缺口 1、2） |
-| MR 的 CI 结果 | 没人看 | — | — |
+| MR 的 CI 结果（agent 自己开的、仍 opened 的） | 同上（`mr_ci_failures`：最新 pipeline `failed`） | 同上 | intake 带 `ci_failure` → 自动修直到绿；连修 2 轮还红 → gave_up（停手 + 微信告诉爸爸） |
 
 - cijian-agent 自己不轮询 GitLab：只有开草稿 MR、读 MR/issue/评论、回帖（不再有没调用方的 issue_note）。
 - 模型：get 项目 `plan_model: zai-coding-plan/glm-5.4`（方案）+ `model: deepseek/deepseek-flash`（执行），各自落额度兜底链。
@@ -88,7 +88,7 @@
 
 1、2 **已修**（MR 评论迭代落地，见 [get-mr-loop](get-mr-loop.md)）。剩下的：
 
-3. **MR 的 CI 红了没人自动修**——要靠人评论触发下一轮；方案 / 结果也不回帖到 issue（只有「已接手」）。
+3. CI 红连修 2 轮还红就**停手等人**（不会无限烧额度）；方案 / 结果仍不回帖到 issue（只有「已接手」）。
 4. issue 交接先评论后 intake：intake 网络失败时 `state.json` 不落盘，下一小时重试会重复评论「已接手」。
 5. 同一 issue 只交接一次：dev 任务失败/丢弃后 intake 按 `source_key` 一律 skipped，要重做得人工重新发起。
 6. E2E 残留待清理：get-ui#2 仍 open + `agent-take`；草稿 MR get-ui!10（旧 get-dev）、get-ui!11（cijian）仍 opened。

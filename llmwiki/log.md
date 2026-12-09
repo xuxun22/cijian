@@ -541,3 +541,12 @@ verify_ok/reply_only；CIJIAN_DEV_AUTO_PROJECTS 默认 get。agent：checkout_mr
 认 mrs 且无 busy 时推进；check 只看 opened 的 agent MR。测试：api +12（220 全绿）、
 agent +29（291 全绿）、gate +6。上线顺序 api → agent 重启 → gate（ack 安全可先行）。
 见 pages/get-mr-loop.md。
+
+## [2026-12-09] decision | CI 红了也自动修：我们 PR 的 pipeline failed → 每小时交接 → 修到绿，连修 2 轮停手
+
+按爸爸补的规则：PR 提交后发现 CI 红，当任务自动修。gate `mr_ci_failures` 每小时扫 agent 自己开的
+opened MR 的最新 pipeline（failed + 失败 job/trace 提示）；intake `ci_failure` 批次 source_key
+`…#ci<pipeline_id>`（pipeline id 幂等）；计划先判断是不是这次改动引起的（是就修、无关就回帖说明）；
+连修 CI_AUTO_MAX(2) 轮还红 → gave_up：api 微信告诉爸爸、gate 记 `ci_gave_up` 不再报工。
+agent 回帖措辞从「已按评论更新」改成「已更新」（评论/CI 两种轮次通用）。
+测试：api 224（dev-auto 16）、agent 291、gate 9 全绿。见 pages/get-mr-loop.md。

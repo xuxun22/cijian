@@ -26,9 +26,14 @@ issue → dev_tasks(planning) → dev.task(plan, GLM)
 
 PR 上有人评论 → gate 每小时 → intake {mrs:[{repo,iid,notes:[{id,…}]}]}
   → 新 dev_tasks（mr=JSON, auto=1）→ 计划 → 执行 → 推回 + 回帖
+
+我们 PR 的 CI 红了 → gate 每小时 → intake {mrs:[{repo,iid,ci_failure:{pipeline_id,failed_jobs}}]}
+  → 新 dev_tasks（source_key=…#ci<pipeline_id>）→ 计划 → 执行 → 修好推回；
+  连修 2 轮还是红 → gave_up：停手 + 微信告诉爸爸（gate 记 ci_gave_up，不再报工）
 ```
 
 - 评论只是提问、这轮没改代码：`reply_only`，只回帖不推。
+- CI 红任务先判断是不是这次改动引起的：是就修到绿推回；判断与环境无关就在回帖里说明原因。
 - 执行失败 / 验证不过：不自动重来，微信等人。
 - 执行中卡在选择（`.cijian-ask.json`）：仍走微信/小程序，人回答后继续，收尾照旧自动。
 
@@ -38,12 +43,12 @@ PR 上有人评论 → gate 每小时 → intake {mrs:[{repo,iid,notes:[{id,…}
 |---|---|
 | api DB | `dev_tasks` 新列 `mr`（JSON：repo/iid/title/source_branch/target_branch/url）、`auto`（0/1） |
 | api intake | 请求可带 `mrs`；响应恒定带 `mrs:{created,skipped,busy}`（gate 靠它判断版本） |
-| api 幂等 | MR 迭代 `source_key = get-aico/<repo>!<iid>#n<本批最后一条评论id>`；游标往前只取新评论；**同一 MR 同时只允许一轮迭代**（在跑 → `busy`） |
+| api 幂等 | 评论批次 `source_key = get-aico/<repo>!<iid>#n<本批最后一条评论id>`；CI 批次 `…#ci<pipeline_id>`；同一 pipeline 重送 skipped；**同一 MR 同时只允许一轮迭代**（在跑 → `busy`）；CI 连修 `CI_AUTO_MAX`(2) 轮还红 → `gave_up` |
 | api 推进 | 只在 dev.task 报果后：`waiting_plan`+plan → 直接排队执行；`done`+`verify_ok!==false` → 直接入队提交 |
 | agent payload | `auto`（话术+收尾）、`mr`；result：`verify_ok`（true/false/null）、`reply_only` |
 | agent 模型 | repos.json `plan_model`（glm-5.4）≠ `model`（deepseek-flash）；`verify_informational` 列本地坏环境仓（get-quick-model 的 mvn） |
 | agent 工作区 | MR 迭代在 MR 的 source branch 上建 worktree（`checkout_mr_workspace`），只动那一个仓 |
-| gate | 水位线 `last_notes` 只在「api 认 mrs 且无 busy」时推进；`check` 只看 **opened** 的 agent MR（分支前缀 `assistant/` 或 `agent/`） |
+| gate | 水位线 `last_notes` 只在「api 认 mrs 且评论批次无 busy」时推进；`check` 只看 **opened** 的 agent MR（分支前缀 `assistant/` 或 `agent/`）；`mr_ci_failures` 扫最新 pipeline `failed` 的，`ci_gave_up` 名单里的不再报工 |
 | 配置 | `CIJIAN_DEV_AUTO_PROJECTS`（默认 `get`，`-` 关闭） |
 
 ## 部署顺序（防不兼容）
@@ -60,12 +65,12 @@ grep -E "dev\.task|dev\.commit" ~/Library/Logs/cijian-agent.err.log | tail
 tail ~/get/get-dev/.log/gate.log            # 每小时一行 + handoff 输出
 # 回帖（GitLab API，只读）
 cd ~/get/get-dev/agent && python3 -c "import gitlab as g; print(g.mr_notes_since('2026-12-01T00:00:00Z'))"
-# 单测：api 12 项（test/dev-auto.test.ts）、agent 29 项（tests/test_dev_mr_flow.py）、gate 6 项（agent/test_handoff.py）
+# 单测：api 16 项（test/dev-auto.test.ts）、agent 29 项（tests/test_dev_mr_flow.py）、gate 9 项（agent/test_handoff.py）
 ```
 
 ## 仍没有的（按当时决策，见 get-takeover 缺口）
 
-- MR 的 CI 红了**不自动修**——要靠人评论触发下一轮；
+- CI 红连修 2 轮还红就**停手等人**（不会无限烧额度）；
 - 方案 / 结果**不回帖到 issue**（issue 上只有 gate 那句「已接手」）；
 - get-quick-model 本地 mvn 编译是坏的（pre-existing），列进 `verify_informational`，失败只记文案。
 

@@ -192,19 +192,26 @@ worker:  discard → 删本地卷与原图；wrong_off → 对应题 is_wrong=0�
 result:  { ok, paper_id, kind, child_name, total, wrong, checkin?, text: 「记好了… 口算打卡成功」 }
 ```
 
-### paper.sheet（出复习卷，2026-11-23 落地）
+### paper.sheet（出复习卷，2026-11-23 落地；2026-12-09 改一页 A4）
 ```
 payload: { from_user, child?: "布丁"|"奶茶"|"", days?: 7 }
          # api 确定性解析（parsePaperSheet）：「出复习卷」「布丁复习」「复习错题」
          # days = 复习时间窗：默认 7（10 题配额）；两周 14（20 题）；本月 30（封顶 20）
 worker:  wrong_items 选题（mastery<2，错得多/久没碰优先）
-         → 题量按题型折算（TYPE_WEIGHT）：口算 4 题=1 题、应用题/英语阅读 1 题=1 题，
-           一对（原题+变式）按 2×权重 计；封顶 20 原题（40 道）
+         → 题量以「一页 A4 装得下几对原题+变式」为准：13pt 正文、作答线不动；
+           按题干字数估行数（题干行 + 作答线 + 间距），265mm 内容高扣卷头后成对选，
+           装不下从优先级最低的一对起整对少出
+         → 时间窗配额（TYPE_WEIGHT：口算 4 题=1 题、应用题/英语阅读 1 题=1 题，
+           一对按 2×权重）只当上限；封顶 20 原题。估算在调模型之前，只为选中的原题生成变式
          → LLM 生成同结构变式 + 全部正确答案（prompt paper-sheet.md，严格 JSON）
          → A4 HTML（原题/变式标签+答题空位；卷首印「复习卷 #<id8>」）→ Chrome headless PDF
-         → POST /api/agents/papers/sheets/:id/content?to=<user>（内存直传，服务器不落盘）
+         → 渲染后数 PDF 页数；超过一页就去掉末尾一对、重新编号重排，直到一页；
+           只剩一对仍装不下（超长题干）→ 回失败提示，不发 PDF、不写 sheets 行
+         → 定稿后才写 sheets 行 → POST /api/agents/papers/sheets/:id/content?to=<user>
+           （内存直传，服务器不落盘）
          → api 企微文件消息直发（sendFile，复用 media/upload type=file）
-result:  { ok, sheet_id, count, text: 「布丁的复习卷好了：4 道原题 + 4 道变式，PDF 已发你」 }
+result:  { ok, sheet_id, count, text: 「布丁的复习卷好了（一张 A4）：4 道原题 + 4 道变式，
+           共 8 道，PDF 已发你。这一页装不下，少出了 2 对题，下次再出。」 }
 备注：sheets.spec 存每题 {no, stem, answer, kind: original|variant, wrong_item_id}——
       answer 是出卷时算好的答案键（不回填 questions），判分与变式都用它；
       孩子做完拍照回传，卷首 #id8 自动关联，回「收」后按错题回写 mastery。

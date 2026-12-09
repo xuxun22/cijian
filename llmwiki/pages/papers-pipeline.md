@@ -143,12 +143,14 @@
   `confirm_paper` 时 upsert，同卷重复 confirm 不重复计数（last_paper_id）；
   同时带入 `questions.difficulty`（1-5，历史缺失为空）、`review_count` 记录复习卷判分次数。
   历史卷用 `python3 -m cijian_agent.papers.backfill` 回填题型与难度（幂等，先 --dry-run）。
-- **复习卷**（`paper.sheet`）：**题量随复习时间窗走，并按题型折算**——1 周 = 10 题配额，
-  两周 = 20（封顶）；**口算 4 题算 1 题**，应用题/英语阅读理解 1 题算 1 题（`TYPE_WEIGHT`，
-  一对原题+变式按 2×权重计，封顶 20 原题/40 道）。选题（mastery<2，错得多/久没碰优先）→
-  LLM 出 4 道同结构变式+答案 → A4 HTML 原题/变式标签 → Chrome PDF →
-  `POST /api/agents/papers/sheets/:id/content` 内存直传 → 企微 `sendFile`。
-  卷首印 `复习卷 #<id8>`；**PDF 不落服务器盘**（隐私铁律）。
+- **复习卷**（`paper.sheet`）：**PDF 固定一页 A4，题量由一页容量决定**——正文 13pt、
+  作答线不动；按题干字数估行数（题干行 + 作答线 + 间距），265mm 内容高扣卷头后成对选
+  「原题+变式」，装不下从优先级最低的一对起整对少出。时间窗配额（1 周 10、两周 20，
+  口算 4 题算 1 题，一对按 2×权重）只当上限；估算在调模型前，变式只为选中的原题生成。
+  渲染后数 PDF 页数，超过一页就去掉末尾一对重新编号重排；只剩一对仍超页则回失败提示，
+  不发 PDF、不写 sheets 行。选题（mastery<2，错得多/久没碰优先）→ LLM 出同结构变式+答案
+  → A4 HTML → Chrome PDF → `POST /api/agents/papers/sheets/:id/content` 内存直传 →
+  企微 `sendFile`。卷首印 `复习卷 #<id8>`；**PDF 不落服务器盘**（隐私铁律）。
 - **回传判分**：识别时标题里的 #id8 关联 sheets 并直接用卷子归属（attribution=sheet）；
   回「收」→ `apply_review_result`：原题+变式全对 mastery+1（D+3、D+7，满 2 毕业），
   有错 mastery=0、wrong_times+1、明天再来。
@@ -164,7 +166,7 @@
   `paper-ingest` 提示词按题目复杂度给每题 `difficulty` 1-5（存 `questions.difficulty`），
   每日看见再比较近/上一窗口错题的复杂度讲变化。近 14 天没有 ready 卷时不输出该字段，
   提示词不提试卷。
-- 测试：agent 195（calc/norm/answer/聚合/复习卷/回写/提醒/看见上下文）、api 192。
+- 测试：agent 245（calc/norm/answer/聚合/复习卷/回写/提醒/看见上下文）、api 192。
 
 ## paper.query：微信一句话查错题（2026-11-23）
 

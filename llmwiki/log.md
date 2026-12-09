@@ -582,3 +582,11 @@ model-explainer#1 执行完本地验证没过（get 环境缺 ruff 模块），�
 （新分支）；_ship_mr_iteration 对改动的其他仓开新草稿 PR（标题沿用原 MR 标题），原 MR 回退并
 在回帖/原 issue（Closes #N 解析）说明承接关系；issue 任务开好草稿 PR 就 issue_note 贴链接。
 测试 tests/test_dev_mr_flow.py +4（全量 296 绿）。见 pages/get-mr-loop.md。
+
+## [2026-12-10] howto | 跨仓承接首跑实录：get-ui!12 开出来，顺带修两个回帖小坑
+
+00:52 重跑那条「改错仓」评论：plan 5.6min（GLM，全仓工作区）→ execute 1.8min → 跨仓提交：
+get-ui 新增本地 ExplainerView（标题改为 'Overview of Neural-Tree Web'）+ ModelExplanation 换用本地组件
+→ get-ui!12 草稿 PR；MR !25 保持 0 diff、回帖建议关闭；model-explainer#1 贴 🤖 承接说明。
+小坑：issue 回帖原来不带 🤖 前缀（被当人类评论）、承接说明把链接按字符炸开（'、'.join 误用）
+→ 已修（cijian-agent 1ab26c5，issue_note 统一包前缀）。

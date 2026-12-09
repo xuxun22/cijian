@@ -34,3 +34,6 @@ dev 通道旧终态是 `committed` = **本地 `assistant/dt_*` 分支提交**，
 - 状态机 `committed` 的含义已从「本地提交」变为「已推送上线」（push-main 项目）；
   回复文案也改为逐仓上线说明，别再出现只有分支名的「提交好了」
 - 同一需求别发两条 dev 任务：第二次会基于旧 main 另起分支，方案可能冲突，合流要人工挑
+- 微信回「提交没成功」不一定是真失败：2026-12-09 提交成功后 agent 自重启掐断了上报，重派时连报
+  「工作区不在了」。先查 `origin/main` 上有没有 `merge: … (dt_…)`，见
+  [gotcha-dev-commit-self-restart-race](gotcha-dev-commit-self-restart-race.md)

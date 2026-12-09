@@ -48,6 +48,7 @@
 - [gotcha-opencode-free-quota](pages/gotcha-opencode-free-quota.md) — 免费模型共享额度，压测后连对话一起 429；错误只在 stdout 事件流，stderr 可能是空的
 - [gotcha-dev-quota-fallback-gap](pages/gotcha-dev-quota-fallback-gap.md) — **dev 编码通道没接自动切模型导致 11-27 两次失败；已修：plan glm-5.4→免费→deepseek，dev 免费→deepseek，后台任务也能落到 deepseek**；含日志时间线、模型链与重试提示
 - [gotcha-airdrop-mtime-watermark](pages/gotcha-airdrop-mtime-watermark.md) — **AirDrop 保留拍摄 mtime/ birthtime，水位线按 mtime 判把当天投递当旧文件永久跳过**；到达时间必须 `max(mtime, birthtime, ctime)`
+- [gotcha-dev-commit-self-restart-race](pages/gotcha-dev-commit-self-restart-race.md) — **微信「提交没成功」是假失败：agent 提交后固定 8s 自重启掐断结果上报 → API 重派 → 工作区已清 → 连报「工作区不在了」**；已修：重启挪到报果之后 + dev.commit 重派幂等（认 origin/main 上的合并标记、续合没上线的仓）
 
 ## howto 补充
 

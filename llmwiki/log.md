@@ -500,3 +500,20 @@ plan 链再加 `opencode/deepseek-v4.1-flash-free`、`deepseek/deepseek-flash`�
 落 ai_model。顺带修记忆回顾 agent 名 `memory-review`→`assistant-memory-review`
 （之前每天 23:30 缺 prompt）。新增 tests/test_dev_models.py；全量 218 测试 + ruff 绿。
 见 pages/gotcha-dev-quota-fallback-gap.md。
+
+## [2026-12-09] gotcha | dev「提交」连报失败：agent 提交后自重启掐断结果上报，重派时工作区已清
+
+`dt_3f3946c858690791` 21:29 push-main 两仓都 ok，8s 后 `launchctl kickstart -k` 到点就重启，
+当晚网络慢、结果 POST 没发完就被 `sys.exit(0)` 掐了 → API 租约过期重派 → `_dev_commit` 报
+「工作区不在了，没法提交」→ 再回「提交」同样失败。代码其实已在 origin/main。
+竞态自 11-20 就在（之前 5 次上报 1~5s 赌赢）。修：重启改由 `handle()` 在报果之后排；
+工作区没了先查 `origin/main` 上的 `merge: … (dt_xxx)`，有就报成功；重派时 `unshipped()` 找出
+没上线的仓接着合（顺带堵住「合并/推送中断后重派被标成 committed」的假成功）。
+新增 tests/test_dev_commit_retry.py，全量 262 项 + ruff 绿。
+见 pages/gotcha-dev-commit-self-restart-race.md。
+
+## [2026-12-09] 整理 | 全量整理
+
+首次全量整理（脚本核对）：41 页全部登记在 index/HOME，无孤儿页、无失效链接、log 引用均有效；
+「已过时」标记维持 2 页（deployment-tencent-vm、gotcha-sslip-tls）。顺手给 devflow-push-main
+补「提交失败可能是假失败」指针（见 gotcha-dev-commit-self-restart-race）。

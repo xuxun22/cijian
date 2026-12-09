@@ -550,3 +550,10 @@ opened MR 的最新 pipeline（failed + 失败 job/trace 提示）；intake `ci_
 连修 CI_AUTO_MAX(2) 轮还红 → gave_up：api 微信告诉爸爸、gate 记 `ci_gave_up` 不再报工。
 agent 回帖措辞从「已按评论更新」改成「已更新」（评论/CI 两种轮次通用）。
 测试：api 224（dev-auto 16）、agent 291、gate 9 全绿。见 pages/get-mr-loop.md。
+
+## [2026-12-09] howto | 重新处理已交接的 get issue：删 dev_tasks 行 + 清 state.json + 清工作区后手动 wake
+
+model-explainer#1 首次交接发生在免审批直通上线前（auto=0、停在等批准）；爸爸删掉 issue 上旧的
+「已接手」评论后要求按新行为重跑。步骤：Tailscale 内网 ssh（100.78.101.104）删 dev_tasks 旧行 →
+本机 devwork.cleanup 清工作区/分支 → state.json 删 9/1 → handoff 接单措辞改为自动流程（a99ff41）→
+手动 poll-gate --wake → 新任务 auto=1 走 GLM 方案 → deepseek 执行 → 草稿 PR。见 pages/get-mr-loop.md。

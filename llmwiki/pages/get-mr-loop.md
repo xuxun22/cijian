@@ -74,6 +74,20 @@ cd ~/get/get-dev/agent && python3 -c "import gitlab as g; print(g.mr_notes_since
 - 方案 / 结果**不回帖到 issue**（issue 上只有 gate 那句「已接手」）；
 - get-quick-model 本地 mvn 编译是坏的（pre-existing），列进 `verify_informational`，失败只记文案。
 
+## 重新处理一个已交接的 issue（去重键已被占用时）
+
+gate 按 `source_key` 幂等、`state.json` 记 sent-to-cijian，所以同一个 issue 只会建一次任务。
+要让它按新行为重跑一遍（12-09 model-explainer#1 实测）：
+
+1. 生产库删掉旧 dev 任务行（走 Tailscale 内网：`ssh ubuntu@100.78.101.104`，公网 43.173.111.191:22 晚上经常不通）：
+   `docker exec app-api-1 node -e "…delete from dev_tasks where id='dt_…'"`；
+2. 本机清旧工作区与分支（用现成的清理函数，别手删）：
+   `python3 -c "from cijian_agent.ai import devwork; devwork.cleanup(…dev_dir, dev_id, spec.repos, branch, keep_branch=False)"`；
+3. `~/get/get-dev/state.json` 里删掉 `issues['<pid>/<iid>']` 条目；
+4. `cd ~/get/get-dev && ./agent/agent.sh poll-gate --wake`（不用等整点）：重新评论「已接手」+ 重新 intake。
+
+注意：gate 的 `pull_self` 每小时 `--autostash`，get-dev 工作区里未提交的人工笔记不受影响、也不会被我的提交卷走（只 stage agent/ 路径）。
+
 ## 相关
 
 - [get-takeover](get-takeover.md)：watch 现状与剩余缺口

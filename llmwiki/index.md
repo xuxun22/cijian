@@ -49,7 +49,7 @@
 - [gotcha-dev-quota-fallback-gap](pages/gotcha-dev-quota-fallback-gap.md) — **dev 编码通道没接自动切模型导致 11-27 两次失败；已修：plan glm-5.4→免费→deepseek，dev 免费→deepseek，后台任务也能落到 deepseek**；含日志时间线、模型链与重试提示
 - [gotcha-airdrop-mtime-watermark](pages/gotcha-airdrop-mtime-watermark.md) — **AirDrop 保留拍摄 mtime/ birthtime，水位线按 mtime 判把当天投递当旧文件永久跳过**；到达时间必须 `max(mtime, birthtime, ctime)`
 - [gotcha-dev-commit-self-restart-race](pages/gotcha-dev-commit-self-restart-race.md)
-- [gotcha-get-ui-copy-ownership](pages/gotcha-get-ui-copy-ownership.md) — **UI 文案类 issue 建错仓：agent 按「字面串源码」选仓选了 model-explainer，review 指出 UI 归 get-ui**；已修：wiki 补 Ownership 段 + 计划 prompt 规则 5 + wiki 桩不再扫荡人工未提交文件 — **微信「提交没成功」是假失败：agent 提交后固定 8s 自重启掐断结果上报 → API 重派 → 工作区已清 → 连报「工作区不在了」**；已修：重启挪到报果之后 + dev.commit 重派幂等（认 origin/main 上的合并标记、续合没上线的仓）
+- [gotcha-get-ui-copy-ownership](pages/gotcha-get-ui-copy-ownership.md) — **review 的「改错仓」判断本身错了：没拿代码证据质疑，一路错进架构**（原改动才是对的，get-ui!12 fork 作废）；已修：归属以渲染链路证据为准 + 禁止为文案 fork 组件 + 不再把未验证的 review 结论写进 wiki — **微信「提交没成功」是假失败：agent 提交后固定 8s 自重启掐断结果上报 → API 重派 → 工作区已清 → 连报「工作区不在了」**；已修：重启挪到报果之后 + dev.commit 重派幂等（认 origin/main 上的合并标记、续合没上线的仓）
 
 ## howto 补充
 

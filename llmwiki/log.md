@@ -590,3 +590,11 @@ get-ui 新增本地 ExplainerView（标题改为 'Overview of Neural-Tree Web'�
 → get-ui!12 草稿 PR；MR !25 保持 0 diff、回帖建议关闭；model-explainer#1 贴 🤖 承接说明。
 小坑：issue 回帖原来不带 🤖 前缀（被当人类评论）、承接说明把链接按字符炸开（'、'.join 误用）
 → 已修（cijian-agent 1ab26c5，issue_note 统一包前缀）。
+
+## [2026-12-10] gotcha | review 的「改错仓」判断本身错了：未拿证据质疑，一路错进架构
+
+原改动（改 model-explainer/frontend 的 npm 包源码）是对的；review 说「UI 在 get-ui」是误判
+（用户看到的 h2 正是 get-ui 经 @get-aico/get-explainer-view 渲染）。系统没质疑：回滚正确修复 →
+把错误结论写进 wiki 规则 → agent 为迁就它把组件 fork 进 get-ui（!12 作废）、改了架构。
+修：get-dev wiki Ownership 段改回渲染链路事实（e0aa631）；prompt 改为「证据优先、冲突时先展示
+证据；只为文案绝不 fork 组件」（e1b075d）。见 pages/gotcha-get-ui-copy-ownership.md。

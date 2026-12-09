@@ -1,41 +1,36 @@
-# gotcha：UI 文案类 issue 建错仓——按「字面串源码」选仓库选错了
+# gotcha：review 的「改错仓」判断本身错了——没有拿代码证据质疑，一路错进架构
 
-> 日期：2026-12-09 · 仓库：get-dev(wiki) / cijian-agent(prompt) · 类别：gotcha · 状态：已修
+> 日期：2026-12-10 · 仓库：cijian-agent(prompt) / get-dev(wiki) · 类别：gotcha · 状态：已修
 
-## 症状
+## 事件链
 
-`model-explainer#1`「把标题 *Neural Tree Web Overview* 改成 *Overview of Neural-Tree Web*」，
-agent 改的是 `model-explainer/frontend/src/lib/ExplainerView.jsx:373`，开了草稿 MR !25。
-review 指出：**这是个错误的修复，model-explainer 的 UI 不在该项目下，而在 get-ui**。
+1. `model-explainer#1` 改标题，agent 改 `model-explainer/frontend/src/lib/ExplainerView.jsx:373`
+   （npm 包 `@get-aico/get-explainer-view` 的源码），开 MR !25——**这个改动本身是对的**。
+2. review 评论「这是个错误的修复，UI 不在 model-explainer，在 get-ui」。**这条 review 是误判**：
+   用户看到的那个 `<h2>` 正是 get-ui 通过 npm 包渲染的，包源码在 model-explainer/frontend。
+3. 系统（和我）没拿代码证据挑战它：回滚了正确的修复 → 把「UI 文案归 get-ui」写进 get-dev wiki
+   当成规则 → agent 为迁就错误前提，把包组件 fork 进 get-ui（get-ui!12）、改了 import 架构。
+4. 用户第二天指出：原先的改动才是对的，get-explainer-view 就该来自 model-explainer library。
 
 ## 根因
 
-1. 这串标题**唯一的字面源文件确实在 model-explainer**（`frontend/` 是 npm 包
-   `@get-aico/get-explainer-view` 的源码，发布后由 get-ui 消费打包）；get-ui 自己的 src
-   里只有相似文案（`key: 'Neural Tree Web'`），没有这个连字符字面串。
-2. get-dev wiki 只记了「谁发布、谁消费」（system-architecture、get-ui.md 的 npm 段），
-   **没有「用户可见文案归 get-ui」的所有权规则**，也没写「改 frontend 不发布+升依赖就到不了线上」。
-3. 计划按「字面串源码归属」选了 model-explainer，把「要发新包 + get-ui 升依赖」写进风险注记，
-   而不是判定 issue 建错了项目。
-4. 计划 prompt 没有「文案类需求先定归属；issue 建错项目要在计划里指出」的规则。
+- **证据与指令冲突时，选了顺从而不是把证据摆出来。** 事发前我已经查到：字面串唯一出处是
+  model-explainer/frontend、get-ui 经 npm 包消费——这些证据支持「原改动是对的」。
+- **把未经验证的 review 结论写进了 KNOWLEDGE。** wiki Ownership 段、计划 prompt 规则 5 都是
+  从一句 review 评论推导出来的规则，没有先核对渲染链路。
+- **为迁就判断而改变架构。** 指令说「UI 在 get-ui」，agent 就把库组件复制进 get-ui——用改架构
+  来满足一条可改正的判断，把错越做越大。
 
 ## 解法（均已上线）
 
-- **get-dev wiki 补 Ownership 段**（`4a8c61e`）：model-explainer.md（frontend 只是 npm 包源码；
-  UI 文案归 get-ui；改 frontend 到不了线上）、get-ui.md（UI 文案变更落这里；两套渲染并存
-  ——自有组件 + npm 包——grep 两处再定）、system-architecture 影响表补 UI copy 行。
-- **计划 prompt 规则 5**（`b9e2e62`）：需求涉及用户可见文案先按 KNOWLEDGE Ownership 定归属；
-  issue 建错项目要在计划里指出，不将错就错。
-- 附带修的 bug：`deposit_issue_stub` 曾 `git add wiki` 整目录提交，把人工未提交的 GXK 笔记
-  扫进 agent 的提交（4ae3b63）→ 改为先查干净度、只 stage 桩条目涉及的三个文件（`f5362fe`）。
+- get-dev wiki Ownership 段改写为渲染链路事实（`e0aa631`）：ExplainerView 的串归
+  model-explainer/frontend（发布新版本 + get-ui 升依赖才到线上）；get-ui 自有组件是另一条路径；
+  **归属以精确 grep + 追 import 的代码证据为准，issue/review 都可能错**；禁止为文案 fork 组件。
+- 计划/执行 prompt（`e1b075d`）：文案类需求先追渲染链路；与 issue/review 冲突时以证据为准、
+  把证据写进计划/回帖；只为文案不改架构、不 fork 包组件。
 
 ## 预防
 
-- 给 get 建 issue 时先想清楚它该落在哪个仓；agent 的计划里「应改 X」的结论要当回事。
-- review 里出现「改错仓」时，评论迭代会带着完整上下文重新判断——wiki 的 Ownership 段是它
-  判归属的第一依据，两边（get-ui / model-explainer）都要写清楚。
-
-## 相关
-
-- [get-mr-loop](get-mr-loop.md)：PR 评论迭代流程
-- [get-takeover](get-takeover.md)：KNOWLEDGE 装配与 wiki 维护
+- 人的 review 和 issue 描述都是**假设**，代码是 ground truth；冲突时先展示证据再动手。
+- 单条事件不足以升级成知识库规则：写 wiki 前先验证断言本身（渲染链路能验证）。
+- 「改架构来迁就一条判断」是红灯：出现这个念头时，停下来核对前提。

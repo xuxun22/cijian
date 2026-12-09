@@ -400,8 +400,8 @@ post-merge followup 分支、方案/结果回贴 GitLab issue 评论、
 
 ### 9.1 决策
 
-- get 项目的开发**不再需要计划批准与「提交」确认**：所有产出都以 open PR 形式交付，
-  review 就发生在 PR 上（合并或评论）。
+- get 项目的开发**完全无人值守**：不再需要计划批准与「提交」确认，本地验证没过也不阻塞——
+  所有产出都以 open PR 形式交付，review 就发生在 PR 上（合并或评论）；人工交互只在 GitLab UI。
 - PR 上的人类评论**也是任务**：带完整上下文（PR 描述、关联的原始 issue、已有改动、
   此前的评论往来）逐轮迭代，直到 PR 合并或关闭。
 - 计划仍然先做，只是**不等人**：plan 用 GLM（`zai-coding-plan/glm-5.4`），execute 用
@@ -413,8 +413,7 @@ post-merge followup 分支、方案/结果回贴 GitLab issue 评论、
 issue(agent-take) ─每小时─> gate：评论「已接手」+ POST /api/agents/dev/intake
    └─> dev_tasks(auto=1, planning) ─> dev.task(plan, auto)
          └─> 计划完成 ─autoAdvance─> dev.task(execute, auto, 新会话)
-               ├─ 验证没过(verify_ok=false) → done（等人回「提交」或说怎么改）
-               └─ 验证过 → dev.commit(auto)
+               └─> dev.commit(auto)（本地验证结果只写进 MR 描述，不阻塞）
                      ├─ issue 任务：push assistant/<dev_id> → 开 Draft MR（Closes #N+计划+验证）
                      └─ MR 迭代任务：push 回 MR 分支 → MR 回帖「已按评论更新 + 验证」
 
@@ -443,7 +442,9 @@ PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{re
   `verify_ok`（true/false/null，null=没有可跑的检查）、`reply_only`（评论只是提问、没改代码，
   提交阶段只回帖）。
 - 免审批推进只发生在 dev.task 报果之后（`autoAdvanceAfterResult`）：计划出来→直接排队执行；
-  执行完且 `verify_ok !== false` → 直接入队提交。执行失败 / 验证不过不自动重来，等人在微信说。
+  执行完（`ok !== false`）→ 直接入队提交。`verify_ok` 只作信息写进 MR 描述 / 微信通知，
+  **不阻塞自动提交**（review 在 PR 上）。执行失败 / 提交失败不自动重来（微信只通知）。
+- 执行中不向人提问：get 版 prompt 要求「卡在需要人选的决定上自己做决定并把理由写进最后一条消息」。
 - 模型：repos.json `plan_model`（空 = 跟 model / ai_plan_model）与 `verify_informational`
   （如 get-quick-model：本地环境坏的仓，验证失败只记文案、不阻塞自动提交）。
 - 配置：`CIJIAN_DEV_AUTO_PROJECTS`（默认 `get`，逗号分隔，`-` 关闭）。

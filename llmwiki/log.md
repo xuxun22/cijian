@@ -557,3 +557,11 @@ model-explainer#1 首次交接发生在免审批直通上线前（auto=0、停�
 「已接手」评论后要求按新行为重跑。步骤：Tailscale 内网 ssh（100.78.101.104）删 dev_tasks 旧行 →
 本机 devwork.cleanup 清工作区/分支 → state.json 删 9/1 → handoff 接单措辞改为自动流程（a99ff41）→
 手动 poll-gate --wake → 新任务 auto=1 走 GLM 方案 → deepseek 执行 → 草稿 PR。见 pages/get-mr-loop.md。
+
+## [2026-12-09] decision | get 完全无人值守：验证没过也照开 PR，不再向人讨要任何操作
+
+model-explainer#1 执行完本地验证没过（get 环境缺 ruff 模块），旧策略停在 done 让爸爸回「提交」，
+爸爸明确：get 产品线不需要人工干预，所有交互只在 GitLab UI。改：autoAdvance 去掉 verify_ok 门槛
+（结果只写进 MR 描述/微信通知）；get 执行 prompt 改成「卡在选择上自己做决定并记理由」，不再写
+.cijian-ask.json；repos.json 的 model-explainer 验证改用 ruff 二进制（get env 缺 python ruff 模块）。
+测试：api 224、agent 292 全绿。

@@ -13,7 +13,7 @@
 - [privacy-iron-law](pages/privacy-iron-law.md) — **铁律：腾讯云服务器不存任何家庭私密信息（≤7 天缓存通道可，判据=随时删服务器不丢数据）；真相源=Mac mini；checkin 预览为缓存、合规**
 - [papers-pipeline](pages/papers-pipeline.md) — 错题本（docs/17）：第 1 步已上线——本地 papers.db、AirDrop 图片扫描、180s 多页分组、年级自动成长
 - [weekend-outing](pages/weekend-outing.md) — 周末亲子活动：每周五 19:00 推 0-5 个上海亲子选项（周六/日天气、年龄、费用、预约截止、距离排序），回 1-N 与「反馈：…」；偏好即时固化家庭 wiki
-- [get-mr-loop](pages/get-mr-loop.md) — **get 免审批直通 + PR 评论/CI 红迭代（docs/16 §9，12-09 落地）**：issue → GLM 出方案 → 不等批准直接 deepseek 执行 → 自动开 Draft PR；PR 上有人评论或 CI 红 → 带完整上下文迭代推回原 PR 并回帖，直到合并/关闭；验证没过停在 done 等人，CI 连修 2 轮还红停手
+- [get-mr-loop](pages/get-mr-loop.md) — **get 完全无人值守 + PR 评论/CI 红迭代（docs/16 §9，12-09 落地）**：issue → GLM 出方案 → 直接 deepseek 执行 → 自动开 Draft PR（本地验证没过也不阻塞）；PR 评论/CI 红 → 带完整上下文迭代推回并回帖直到合并/关闭；CI 连修 2 轮还红停手；人工交互只在 GitLab
 - [memory-layers](pages/memory-layers.md) — 记忆长短期分层：动态 id + 命中观测 + 60 天归档（默认 dry-run）+ `memory_search` 晋升
 - [web-search](pages/web-search.md) — 普通对话联网搜索走 OpenCode 原生 `websearch`（AnySearch 中文源），自建 Bing 抓取已下线
 - [jev-evaluation](pages/jev-evaluation.md) — **Jev（TypeSafe System One 判别模型）适用性调研：家里出口 451 地区限制，只能从 api 服务器调**；契合点=意图路由/反馈解析这类「乱文本→有限选项」，不适合生成/看图读题/算术；含离线评测与 fail-open 约束（未实施）

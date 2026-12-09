@@ -12,15 +12,15 @@ get 项目的开发**不再有「批准计划」「回『提交』」两步人�
 - PR 上有人评论 → 这也是任务：**带完整上下文**（PR 描述、`Closes #N` 关联的原始 issue、
   相对 target 的提交/改动概况、此前的评论往来）再迭代 → **推回原 PR 并回帖**（🤖 前缀）；
 - 如此往复，直到 PR 被合并或关闭（合并/关闭后 gate 不再报工，agent 也不会再推）。
-- review 全部发生在 PR 上：合并或评论本身就是 review。
+- review 全部发生在 PR 上：合并或评论本身就是 review；**人工交互只在 GitLab UI**，
+  微信只做通知、从不讨要操作（本地验证没过也照开 PR，结果写进 MR 描述）。
 
 ## 流程与状态（get 项目，`auto=1`）
 
 ```
 issue → dev_tasks(planning) → dev.task(plan, GLM)
   └─ 计划完成 ─api autoAdvance─> dev.task(execute, deepseek, 新会话)
-       ├─ 验证没过（verify_ok=false）→ done：微信说「没有自动开 PR，回『提交』照样开」
-       └─ 验证过 / 没检查可跑 → dev.commit
+       └─ dev.commit（本地验证结果只写进 MR 描述，不阻塞）
              ├─ issue 任务：push 分支 → 开 Draft MR（描述含 Closes #N + 计划 + 验证）
              └─ MR 迭代：push 回 MR 分支 → MR 回帖「已按评论更新 + 本地验证」
 
@@ -34,8 +34,8 @@ PR 上有人评论 → gate 每小时 → intake {mrs:[{repo,iid,notes:[{id,…}
 
 - 评论只是提问、这轮没改代码：`reply_only`，只回帖不推。
 - CI 红任务先判断是不是这次改动引起的：是就修到绿推回；判断与环境无关就在回帖里说明原因。
-- 执行失败 / 验证不过：不自动重来，微信等人。
-- 执行中卡在选择（`.cijian-ask.json`）：仍走微信/小程序，人回答后继续，收尾照旧自动。
+- 执行失败：不自动重来，微信只通知。
+- 执行中卡在需要人选的决定：**不问**——按约定自己做决定，理由写进最后一条消息（进 MR 描述/回帖）。
 
 ## 关键契约（详见 docs/16 §9.3）
 

@@ -26,6 +26,8 @@ issue → dev_tasks(planning) → dev.task(plan, GLM)
 
 PR 上有人评论 → gate 每小时 → intake {mrs:[{repo,iid,notes:[{id,…}]}]}
   → 新 dev_tasks（mr=JSON, auto=1）→ 计划 → 执行 → 推回 + 回帖
+  评论说「改错仓」→ 工作区里所有仓都在：正确仓的改动开新草稿 PR，原 MR 回退/说明，
+  原 issue 上贴「由哪个 PR 承接」（issue 永远知道谁在回答它）
 
 我们 PR 的 CI 红了 → gate 每小时 → intake {mrs:[{repo,iid,ci_failure:{pipeline_id,failed_jobs}}]}
   → 新 dev_tasks（source_key=…#ci<pipeline_id>）→ 计划 → 执行 → 修好推回；

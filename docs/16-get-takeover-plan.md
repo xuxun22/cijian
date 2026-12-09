@@ -419,6 +419,8 @@ issue(agent-take) ─每小时─> gate：评论「已接手」+ POST /api/agent
 
 PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{repo,iid,…,notes:[{id,…}]}]}
    └─> dev_tasks(mr={…}, auto=1) → 计划(GLM) → 执行(deepseek) → 推回 MR + 回帖
+         review 结论是「改动属于别的仓」（改错仓）时：工作区里所有仓都在——
+         新改动开新草稿 PR 到那个仓，原 MR 回退/说明，并在原 issue 上贴「由哪个 PR 承接」
 
 我们的 PR 的 CI 红了 ─每小时─> gate：intake {mrs:[{repo,iid,…,ci_failure:{pipeline_id,failed_jobs}}]}
    └─> dev_tasks(mr={…}, auto=1, source_key=…#ci<pipeline_id>) → 计划 → 执行 → 修好推回；
@@ -444,6 +446,10 @@ PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{re
 - 免审批推进只发生在 dev.task 报果之后（`autoAdvanceAfterResult`）：计划出来→直接排队执行；
   执行完（`ok !== false`）→ 直接入队提交。`verify_ok` 只作信息写进 MR 描述 / 微信通知，
   **不阻塞自动提交**（review 在 PR 上）。执行失败 / 提交失败不自动重来（微信只通知）。
+- issue 上必须有显式的「谁在回答它」：issue 任务开好草稿 PR 就回帖贴链接（🤖 前缀）；
+  跨仓承接时在原 issue 上贴「修复由 <新 PR> 承接」。
+- MR 评论迭代的工作区 = MR 仓（MR 分支）+ 其余项目仓（新分支）：review 说改错仓时直接把
+  正确仓改了，提交阶段对改动的其他仓开新草稿 PR、原 MR 回退并在回帖/原 issue 说明。
 - 执行中不向人提问：get 版 prompt 要求「卡在需要人选的决定上自己做决定并把理由写进最后一条消息」。
 - 模型：repos.json `plan_model`（空 = 跟 model / ai_plan_model）与 `verify_informational`
   （如 get-quick-model：本地环境坏的仓，验证失败只记文案、不阻塞自动提交）。

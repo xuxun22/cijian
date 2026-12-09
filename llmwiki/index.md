@@ -13,7 +13,7 @@
 - [privacy-iron-law](pages/privacy-iron-law.md) — **铁律：腾讯云服务器不存任何家庭私密信息（≤7 天缓存通道可，判据=随时删服务器不丢数据）；真相源=Mac mini；checkin 预览为缓存、合规**
 - [papers-pipeline](pages/papers-pipeline.md) — 错题本（docs/17）：第 1 步已上线——本地 papers.db、AirDrop 图片扫描、180s 多页分组、年级自动成长
 - [weekend-outing](pages/weekend-outing.md) — 周末亲子活动：每周五 19:00 推 0-5 个上海亲子选项（周六/日天气、年龄、费用、预约截止、距离排序），回 1-N 与「反馈：…」；偏好即时固化家庭 wiki
-- [get-mr-loop](pages/get-mr-loop.md) — **get 完全无人值守 + PR 评论/CI 红迭代（docs/16 §9，12-09 落地）**：issue → GLM 出方案 → 直接 deepseek 执行 → 自动开 Draft PR（本地验证没过也不阻塞）；PR 评论/CI 红 → 带完整上下文迭代推回并回帖直到合并/关闭；CI 连修 2 轮还红停手；人工交互只在 GitLab
+- [get-mr-loop](pages/get-mr-loop.md) — **get 完全无人值守 + PR 评论/CI 红迭代（docs/16 §9，12-09 落地）**：issue → GLM 出方案 → 直接 deepseek 执行 → 自动开 Draft PR（本地验证没过也不阻塞）；PR 评论/CI 红 → 带完整上下文迭代直到合并/关闭；评论说「改错仓」→ 正确仓自动开新 PR + 原 MR 回退 + issue 上贴承接 PR；CI 连修 2 轮还红停手；人工交互只在 GitLab
 - [memory-layers](pages/memory-layers.md) — 记忆长短期分层：动态 id + 命中观测 + 60 天归档（默认 dry-run）+ `memory_search` 晋升
 - [web-search](pages/web-search.md) — 普通对话联网搜索走 OpenCode 原生 `websearch`（AnySearch 中文源），自建 Bing 抓取已下线
 - [jev-evaluation](pages/jev-evaluation.md) — **Jev（TypeSafe System One 判别模型）适用性调研：家里出口 451 地区限制，只能从 api 服务器调**；契合点=意图路由/反馈解析这类「乱文本→有限选项」，不适合生成/看图读题/算术；含离线评测与 fail-open 约束（未实施）
@@ -48,7 +48,8 @@
 - [gotcha-opencode-free-quota](pages/gotcha-opencode-free-quota.md) — 免费模型共享额度，压测后连对话一起 429；错误只在 stdout 事件流，stderr 可能是空的
 - [gotcha-dev-quota-fallback-gap](pages/gotcha-dev-quota-fallback-gap.md) — **dev 编码通道没接自动切模型导致 11-27 两次失败；已修：plan glm-5.4→免费→deepseek，dev 免费→deepseek，后台任务也能落到 deepseek**；含日志时间线、模型链与重试提示
 - [gotcha-airdrop-mtime-watermark](pages/gotcha-airdrop-mtime-watermark.md) — **AirDrop 保留拍摄 mtime/ birthtime，水位线按 mtime 判把当天投递当旧文件永久跳过**；到达时间必须 `max(mtime, birthtime, ctime)`
-- [gotcha-dev-commit-self-restart-race](pages/gotcha-dev-commit-self-restart-race.md) — **微信「提交没成功」是假失败：agent 提交后固定 8s 自重启掐断结果上报 → API 重派 → 工作区已清 → 连报「工作区不在了」**；已修：重启挪到报果之后 + dev.commit 重派幂等（认 origin/main 上的合并标记、续合没上线的仓）
+- [gotcha-dev-commit-self-restart-race](pages/gotcha-dev-commit-self-restart-race.md)
+- [gotcha-get-ui-copy-ownership](pages/gotcha-get-ui-copy-ownership.md) — **UI 文案类 issue 建错仓：agent 按「字面串源码」选仓选了 model-explainer，review 指出 UI 归 get-ui**；已修：wiki 补 Ownership 段 + 计划 prompt 规则 5 + wiki 桩不再扫荡人工未提交文件 — **微信「提交没成功」是假失败：agent 提交后固定 8s 自重启掐断结果上报 → API 重派 → 工作区已清 → 连报「工作区不在了」**；已修：重启挪到报果之后 + dev.commit 重派幂等（认 origin/main 上的合并标记、续合没上线的仓）
 
 ## howto 补充
 

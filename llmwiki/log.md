@@ -565,3 +565,20 @@ model-explainer#1 执行完本地验证没过（get 环境缺 ruff 模块），�
 （结果只写进 MR 描述/微信通知）；get 执行 prompt 改成「卡在选择上自己做决定并记理由」，不再写
 .cijian-ask.json；repos.json 的 model-explainer 验证改用 ruff 二进制（get env 缺 python ruff 模块）。
 测试：api 224、agent 292 全绿。
+
+## [2026-12-09] gotcha | UI 文案 issue 改错仓（model-explainer MR !25）+ wiki 桩扫荡人工未提交文件
+
+「Neural-Tree Web Overview」的字面串只在 model-explainer/frontend（npm 包源码），wiki 又没有
+「UI 文案归 get-ui」的所有权规则 → 计划选了 model-explainer；review 指出改错仓。
+修：get-dev wiki 补 Ownership 段（4a8c61e）、计划 prompt 规则 5（b9e2e62）。
+连带：deposit_issue_stub `git add wiki` 把人工 GXK 笔记扫进 4ae3b63 → 先查干净度、只 stage
+桩页/index/log（f5362fe，tests/test_wiki_stub.py 3 项，agent 全量 295 绿）。
+见 pages/gotcha-get-ui-copy-ownership.md。
+
+## [2026-12-10] decision | 评论迭代跨仓 + issue 显式承接：改错仓时自动在正确仓开 PR，issue 上永远贴出回答它的 PR
+
+爸爸指出两个缺口：①review 说改错仓后 get-ui 的 PR 没人开——评论迭代工作区原来只有 MR 所在仓；
+②issue 上没有显式写哪个 PR 在回答它。改：MR 迭代工作区 = MR 仓（MR 分支）+ 其余全部项目仓
+（新分支）；_ship_mr_iteration 对改动的其他仓开新草稿 PR（标题沿用原 MR 标题），原 MR 回退并
+在回帖/原 issue（Closes #N 解析）说明承接关系；issue 任务开好草稿 PR 就 issue_note 贴链接。
+测试 tests/test_dev_mr_flow.py +4（全量 296 绿）。见 pages/get-mr-loop.md。

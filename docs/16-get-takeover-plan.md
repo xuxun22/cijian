@@ -390,9 +390,67 @@ curl -sS -X POST "$CIJIAN_API_URL/api/agents/dev/intake" \
 | wiki 复制进 workspace 的信息过时 | 每任务现复制；wiki 维护流程不变（人/二期） |
 | 回退 | 卸 launchd 或 intake 404 即静默停摆，get 侧零损害；cijian 侧改动全部 project-gated |
 
-## 8. 二期展望（不在本期）
+## 8. 二期展望（2026-11 时点；其中「MR 评论响应」已随 §9 于 2026-12-09 落地）
 
-MR 评论响应闭环（mr-notes + 必答后才能领新活）、CI 红 pipeline 自动修复、post-merge
-followup 分支、方案/结果回贴 GitLab issue 评论、按项目付费模型档、多 host、
-直接提交仓语义、wiki 深度自维护（桩条目已在一期 P4.7，二期做 distill/review/lint
-与 MR 评论 ingest）。
+CI 红 pipeline 自动修复、post-merge followup 分支、方案/结果回贴 GitLab issue 评论、
+按项目付费模型档、多 host、直接提交仓语义、wiki 深度自维护（桩条目已在一期 P4.7，
+二期做 distill/review/lint 与 MR 评论 ingest）。
+
+## 9. 免审批直通 + MR 评论迭代（2026-12-09 落地）
+
+### 9.1 决策
+
+- get 项目的开发**不再需要计划批准与「提交」确认**：所有产出都以 open PR 形式交付，
+  review 就发生在 PR 上（合并或评论）。
+- PR 上的人类评论**也是任务**：带完整上下文（PR 描述、关联的原始 issue、已有改动、
+  此前的评论往来）逐轮迭代，直到 PR 合并或关闭。
+- 计划仍然先做，只是**不等人**：plan 用 GLM（`zai-coding-plan/glm-5.4`），execute 用
+  `deepseek/deepseek-flash`，各自走模型额度兜底链（repos.json `plan_model` / `model`）。
+
+### 9.2 链路（get）
+
+```
+issue(agent-take) ─每小时─> gate：评论「已接手」+ POST /api/agents/dev/intake
+   └─> dev_tasks(auto=1, planning) ─> dev.task(plan, auto)
+         └─> 计划完成 ─autoAdvance─> dev.task(execute, auto, 新会话)
+               ├─ 验证没过(verify_ok=false) → done（等人回「提交」或说怎么改）
+               └─ 验证过 → dev.commit(auto)
+                     ├─ issue 任务：push assistant/<dev_id> → 开 Draft MR（Closes #N+计划+验证）
+                     └─ MR 迭代任务：push 回 MR 分支 → MR 回帖「已按评论更新 + 验证」
+
+PR 上有人评论 ─每小时─> gate：POST /api/agents/dev/intake {mrs:[{repo,iid,…,notes:[{id,…}]}]}
+   └─> dev_tasks(mr={…}, auto=1) → 计划(GLM) → 执行(deepseek) → 推回 MR + 回帖
+```
+
+### 9.3 契约（api / agent 同步）
+
+- `dev_tasks` 新列：`mr`（JSON：repo/iid/title/source_branch/target_branch/url）、
+  `auto`（0/1；1=免审批直通）。看板 JSON 返回 `auto` / `mr`。
+- intake 请求可带 `mrs`（与 `issues` 并列）；响应恒定带 `mrs: {created, skipped, busy}`——
+  gate 靠这个字段判断 api 版本，没有就不推进评论水位线。
+- MR 迭代 `source_key`：`get-aico/<repo>!<iid>#n<本批最后一条评论id>`；同一 MR 的历次迭代用
+  `source_url`（MR 链接）串起来；只取比已处理游标（source_key 里的 n）新的评论；
+  **同一个 MR 同时只允许一轮迭代**（有在跑的迭代 → `busy`，gate 不推进水位线、下小时重送）。
+- `dev.task` payload 新字段：`auto`（决定话术与收尾）、`mr`。execute 结果新字段：
+  `verify_ok`（true/false/null，null=没有可跑的检查）、`reply_only`（评论只是提问、没改代码，
+  提交阶段只回帖）。
+- 免审批推进只发生在 dev.task 报果之后（`autoAdvanceAfterResult`）：计划出来→直接排队执行；
+  执行完且 `verify_ok !== false` → 直接入队提交。执行失败 / 验证不过不自动重来，等人在微信说。
+- 模型：repos.json `plan_model`（空 = 跟 model / ai_plan_model）与 `verify_informational`
+  （如 get-quick-model：本地环境坏的仓，验证失败只记文案、不阻塞自动提交）。
+- 配置：`CIJIAN_DEV_AUTO_PROJECTS`（默认 `get`，逗号分隔，`-` 关闭）。
+
+### 9.4 gate 侧（get-dev）
+
+- `mr_notes_since` 补 note id / target_branch / description / url；agent MR = 分支前缀
+  `assistant/`（cijian）或 `agent/`（旧 get-dev）；`check` 只把 **opened** 的 agent MR
+  新人类评论算活（已合并/关闭的、别人 MR 的评论都不再报工）。
+- handoff 一次 POST 同时送 issues + mrs；评论水位线 `last_notes` 只在「api 认 mrs 且没有
+  busy」时推进（推进早了会丢评论）。
+- gate 侧单测：`agent/test_handoff.py`（6 项，全 mock）。
+
+### 9.5 上线顺序（防不兼容）
+
+1. api 先上线：intake 响应带 `mrs`，老 gate / 老 agent 忽略新字段，无副作用；
+2. 再重启 cijian-agent：新 payload（auto/mr）与验证语义生效；
+3. gate 改动本身 ack 安全（旧 api 不回 mrs 字段 → 水位线不推进、下小时重送），可先行。

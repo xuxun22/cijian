@@ -517,3 +517,27 @@ plan 链再加 `opencode/deepseek-v4.1-flash-free`、`deepseek/deepseek-flash`�
 首次全量整理（脚本核对）：41 页全部登记在 index/HOME，无孤儿页、无失效链接、log 引用均有效；
 「已过时」标记维持 2 页（deployment-tencent-vm、gotcha-sslip-tls）。顺手给 devflow-push-main
 补「提交失败可能是假失败」指针（见 gotcha-dev-commit-self-restart-race）。
+
+## [2026-12-09] overview | get issue/MR watch 现状核对：issue 每小时整点交接，MR 侧只报工不干活
+
+launchd `com.getdev.agentpoll` 每小时整点跑 `agent.sh poll-gate --wake`（零 token）：group get-aico 里
+open + `agent-take` 且不在 state.json 的 issue → handoff 评论「已接手」+ POST intake → 建 dev 任务直接进
+plan → 微信发方案 → 等批准。gate.log 自 11-19 起每小时 idle（E2E get-ui#2 → 草稿 MR !11 已跑通）。
+MR 侧是缺口：`check` 把人类 MR 评论算 work，但 handoff 只处理新 issue，且 `last_notes` 水位线从不前进；
+CI 没人看；`issue_note` 无调用方。核对着手时 model-explainer#1（22:16 新建）尚未到下一个整点。
+见 pages/get-takeover.md「2026-12-09 更正」。
+
+## [2026-12-09] decision | get 开发免审批直通 + PR 评论迭代（docs/16 §9 落地）
+
+按爸爸定调改三件事：①get 不需要批准流程——所有产出都是 open PR，review 在 PR 上做
+（合并或评论）；②PR 评论也是任务：带完整上下文（PR 描述、Closes 关联 issue、相对 target
+的提交/改动、此前评论往来）逐轮迭代直到合并/关闭；③plan 用 glm（zai-coding-plan/glm-5.4）、
+execute 用 deepseek（deepseek/deepseek-flash），各走额度兜底链。
+api：dev_tasks 新列 mr/auto；intake 带 mrs（回包恒定带 mrs:{created,skipped,busy}）；
+autoAdvance（waiting_plan→排队执行、done+verify_ok≠false→入队提交）；result 新字段
+verify_ok/reply_only；CIJIAN_DEV_AUTO_PROJECTS 默认 get。agent：checkout_mr_workspace
+（在 MR 分支上改）、_mr_context、_ship_mr_iteration（推回+回帖，🤖 前缀）、run_verify
+（ok / informational）、repos.json plan_model+verify_informational。gate：水位线只在 api
+认 mrs 且无 busy 时推进；check 只看 opened 的 agent MR。测试：api +12（220 全绿）、
+agent +29（291 全绿）、gate +6。上线顺序 api → agent 重启 → gate（ack 安全可先行）。
+见 pages/get-mr-loop.md。

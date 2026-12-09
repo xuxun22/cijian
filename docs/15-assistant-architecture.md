@@ -414,7 +414,7 @@ flowchart TB
 | `wecom_messages` | 微信收发全量流水（`direction=in/out`，带 `task_id` 回溯） |
 | `wecom_users` | 家庭成员与角色（决定权限：如只有 `dad` 能批仓库） |
 | `ai_tasks` / `ai_task_events` / `ai_artifacts` | AI 任务、状态流水、产物 |
-| `dev_tasks` | 编码任务：`project` / `status`(queued→running→done→committed/discarded/failed) / `branch` / `summary` / `diff_stat` / `tests` / `committed` |
+| `dev_tasks` | 编码任务：`project` / `status`(planning→waiting_plan→queued→running→done→committed/discarded/failed) / `branch` / `summary` / `diff_stat` / `tests` / `committed` / `source_key` / `source_url` / `mr`(JSON，MR 迭代上下文) / `auto`(1=免审批直通，docs/16 §9) |
 | `repo_requests` | 加仓库申请（pending→approved→done/failed，带 `project`） |
 | `print_jobs` / `job_events` | 打印任务与事件 |
 | `files` | 素材/打印文件 |

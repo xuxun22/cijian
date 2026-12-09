@@ -237,7 +237,7 @@ family/assistant/
 
 **对话区隔离**：chat 和 dev 的子进程 `XDG_CONFIG_HOME` 指到工作区内空目录，全局 `~/.config/opencode`（24 个开发技能、开发用 MCP）不再混进来；凭证在 `XDG_DATA_HOME`，不受影响。
 
-**API**：`dev_tasks` 表（状态机 queued→running→done→committed/discarded）+ `/api/assistant/cap/dev*` 路由（投递/续改/提交/丢弃/查询，只能操作本人任务）+ ai_tasks 队列类型 `dev.task/dev.commit/dev.discard`（优先级仅次于对话，失败不自动重派）。完成与提交结果由 API 直接发微信，不经过对话模型。
+**API**：`dev_tasks` 表（状态机 queued→running→done→committed/discarded）（免审批项目 `auto=1`，默认 get：waiting_plan / done 两个等待点不停，见 docs/16 §9）+ `/api/assistant/cap/dev*` 路由（投递/续改/提交/丢弃/查询，只能操作本人任务）+ ai_tasks 队列类型 `dev.task/dev.commit/dev.discard`（优先级仅次于对话，失败不自动重派）。完成与提交结果由 API 直接发微信，不经过对话模型。
 
 **实测**（2026-11-14）：API 直投、微信对话投递、续改、提交（分支留档）、丢弃（工作区+分支清理）、完成通知全链路通过；危险动作探测（push、读 `~/.zshrc`、读 `/etc/hosts`）全部被挡。
 

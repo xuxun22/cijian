@@ -1,0 +1,75 @@
+# get：免审批直通 + PR 评论迭代
+
+> 日期：2026-12-09 · 仓库：cijian-api / cijian-agent / get-dev(gate) · 类别：howto|decision
+> 状态：已实现（随当批代码一起提交上线） · 契约正本：`docs/16-get-takeover-plan.md` §9
+
+## 是什么
+
+get 项目的开发**不再有「批准计划」「回『提交』」两步人工等待**：
+
+- issue（`agent-take`）→ **GLM 出方案** → 不等人不批准，**直接 deepseek 执行** →
+  验证过就**自动开 Draft PR**；
+- PR 上有人评论 → 这也是任务：**带完整上下文**（PR 描述、`Closes #N` 关联的原始 issue、
+  相对 target 的提交/改动概况、此前的评论往来）再迭代 → **推回原 PR 并回帖**（🤖 前缀）；
+- 如此往复，直到 PR 被合并或关闭（合并/关闭后 gate 不再报工，agent 也不会再推）。
+- review 全部发生在 PR 上：合并或评论本身就是 review。
+
+## 流程与状态（get 项目，`auto=1`）
+
+```
+issue → dev_tasks(planning) → dev.task(plan, GLM)
+  └─ 计划完成 ─api autoAdvance─> dev.task(execute, deepseek, 新会话)
+       ├─ 验证没过（verify_ok=false）→ done：微信说「没有自动开 PR，回『提交』照样开」
+       └─ 验证过 / 没检查可跑 → dev.commit
+             ├─ issue 任务：push 分支 → 开 Draft MR（描述含 Closes #N + 计划 + 验证）
+             └─ MR 迭代：push 回 MR 分支 → MR 回帖「已按评论更新 + 本地验证」
+
+PR 上有人评论 → gate 每小时 → intake {mrs:[{repo,iid,notes:[{id,…}]}]}
+  → 新 dev_tasks（mr=JSON, auto=1）→ 计划 → 执行 → 推回 + 回帖
+```
+
+- 评论只是提问、这轮没改代码：`reply_only`，只回帖不推。
+- 执行失败 / 验证不过：不自动重来，微信等人。
+- 执行中卡在选择（`.cijian-ask.json`）：仍走微信/小程序，人回答后继续，收尾照旧自动。
+
+## 关键契约（详见 docs/16 §9.3）
+
+| 层 | 变更 |
+|---|---|
+| api DB | `dev_tasks` 新列 `mr`（JSON：repo/iid/title/source_branch/target_branch/url）、`auto`（0/1） |
+| api intake | 请求可带 `mrs`；响应恒定带 `mrs:{created,skipped,busy}`（gate 靠它判断版本） |
+| api 幂等 | MR 迭代 `source_key = get-aico/<repo>!<iid>#n<本批最后一条评论id>`；游标往前只取新评论；**同一 MR 同时只允许一轮迭代**（在跑 → `busy`） |
+| api 推进 | 只在 dev.task 报果后：`waiting_plan`+plan → 直接排队执行；`done`+`verify_ok!==false` → 直接入队提交 |
+| agent payload | `auto`（话术+收尾）、`mr`；result：`verify_ok`（true/false/null）、`reply_only` |
+| agent 模型 | repos.json `plan_model`（glm-5.4）≠ `model`（deepseek-flash）；`verify_informational` 列本地坏环境仓（get-quick-model 的 mvn） |
+| agent 工作区 | MR 迭代在 MR 的 source branch 上建 worktree（`checkout_mr_workspace`），只动那一个仓 |
+| gate | 水位线 `last_notes` 只在「api 认 mrs 且无 busy」时推进；`check` 只看 **opened** 的 agent MR（分支前缀 `assistant/` 或 `agent/`） |
+| 配置 | `CIJIAN_DEV_AUTO_PROJECTS`（默认 `get`，`-` 关闭） |
+
+## 部署顺序（防不兼容）
+
+1. **api 先上线**（intake 响应带 `mrs`；老 gate/老 agent 忽略新字段）；
+2. **重启 cijian-agent**（新 payload 语义生效）；
+3. gate 改动 ack 安全、可先行：旧 api 不回 `mrs` 字段 → 水位线不推进，下小时重送。
+
+## 查证
+
+```bash
+# 任务链路
+grep -E "dev\.task|dev\.commit" ~/Library/Logs/cijian-agent.err.log | tail
+tail ~/get/get-dev/.log/gate.log            # 每小时一行 + handoff 输出
+# 回帖（GitLab API，只读）
+cd ~/get/get-dev/agent && python3 -c "import gitlab as g; print(g.mr_notes_since('2026-12-01T00:00:00Z'))"
+# 单测：api 12 项（test/dev-auto.test.ts）、agent 29 项（tests/test_dev_mr_flow.py）、gate 6 项（agent/test_handoff.py）
+```
+
+## 仍没有的（按当时决策，见 get-takeover 缺口）
+
+- MR 的 CI 红了**不自动修**——要靠人评论触发下一轮；
+- 方案 / 结果**不回帖到 issue**（issue 上只有 gate 那句「已接手」）；
+- get-quick-model 本地 mvn 编译是坏的（pre-existing），列进 `verify_informational`，失败只记文案。
+
+## 相关
+
+- [get-takeover](get-takeover.md)：watch 现状与剩余缺口
+- [devflow-push-main](devflow-push-main.md)：cijian 项目的「提交」语义（get 不受影响）

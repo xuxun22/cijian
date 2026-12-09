@@ -1,6 +1,6 @@
 # get 产品线接管调研（get-dev → cijian-agent）
 
-> 日期：2026-11-18 · 仓库：cijian（本文）/ get-dev · 类别：overview · 状态：现行（**一期已于 2026-11-19 实现，待 E2E**；设计正本 `docs/16-get-takeover-plan.md`，落点见本文「一期落地清单」）
+> 日期：2026-11-18 · 仓库：cijian（本文）/ get-dev · 类别：overview · 状态：现行（**一期已于 2026-11-19 实现、2026-11-20 E2E 跑通；现状与缺口见文末「2026-12-09 更正」**；设计正本 `docs/16-get-takeover-plan.md`，落点见本文「一期落地清单」）
 
 ## 是什么
 
@@ -47,7 +47,7 @@
   fast-ray/main + knowledge 指向 ~/get/get-dev/wiki）；agent.env 加了
   CIJIAN_GITLAB_URL/GROUP（**token 未加**）。
 
-## 剩余阻塞（E2E 前必须）
+## 剩余阻塞（E2E 前必须）——已过时：2026-12-09 核对四条均已解决，见文末更正
 
 1. `~/get/get-dev/.env` 在本机**不存在**（原在 RacheldeiMac）：需要 GITLAB_URL/GITLAB_TOKEN
    + 新增 CIJIAN_API_URL/CIJIAN_AGENT_KEY；
@@ -63,7 +63,38 @@
 2. dev 任务从不 push、无 MR——commit 只落本地 `assistant/<dev_id>` 分支。
 3. 无 GitLab 客户端；触发源只有企微文本（需要 gate→intake 桥）。
 
+## 2026-12-09 更正：「剩余阻塞」四条已全部解决，一期已 E2E；现状见本节
+
+> 本节取代上面「待 E2E」「剩余阻塞（E2E 前必须）」的描述（原文保留不删）。
+
+- `.env` 已在（GITLAB_* + CIJIAN_API_URL / CIJIAN_AGENT_KEY），`agent.env` 已有 `CIJIAN_GITLAB_TOKEN`；
+  `com.getdev.agentpoll` 已在本机装载（RacheldeiMac 2026-11-19 07:00Z 后不再 tick）。
+- E2E 2026-11-20 跑通：get-ui#2 → 计划 → 批准 → 执行 → 「提交」→ 草稿 MR get-ui!11。
+
+### 现在到底 watch 什么
+
+| 对象 | 谁在看 | 多久 | 看到后做什么 |
+|---|---|---|---|
+| issue（group get-aico，`state=opened` + label `agent-take`） | get-dev gate：launchd `com.getdev.agentpoll` → `agent.sh poll-gate --wake` | 每小时整点（`StartCalendarInterval Minute=0`），单次 ~20s | 不在 `state.json` 的新 issue → `agent/handoff.py`：评论「已接手」+ `POST /api/agents/dev/intake` → 建 dev 任务（auto=1）→ GLM 出方案 → **不等批准**直接 deepseek 执行 → 验证过自动开草稿 PR（docs/16 §9，见 [get-mr-loop](get-mr-loop.md)） |
+| MR 评论（agent 自己开的、仍 opened 的） | 同上（自 `state.json.last_notes` 起的人类评论；`assistant/` 与 `agent/` 分支都算自己） | 同上 | intake 带 `mrs` → 新 dev 任务（带 MR 上下文）→ 计划 → 执行 → 推回原 MR + 回帖；直到合并/关闭（12-09 晚落地，修掉缺口 1、2） |
+| MR 的 CI 结果 | 没人看 | — | — |
+
+- cijian-agent 自己不轮询 GitLab：只有开草稿 MR、读 MR/issue/评论、回帖（不再有没调用方的 issue_note）。
+- 模型：get 项目 `plan_model: zai-coding-plan/glm-5.4`（方案）+ `model: deepseek/deepseek-flash`（执行），各自落额度兜底链。
+- 查证：`tail ~/get/get-dev/.log/gate.log`（每小时一行 idle / WORK / api-error + handoff 输出）、
+  `cat ~/get/get-dev/state.json`（已交接的 issue + `last_notes` 评论水位线）、`heartbeat.json`（谁是 master）。
+
+### 缺口（2026-12-09 晚核对后）
+
+1、2 **已修**（MR 评论迭代落地，见 [get-mr-loop](get-mr-loop.md)）。剩下的：
+
+3. **MR 的 CI 红了没人自动修**——要靠人评论触发下一轮；方案 / 结果也不回帖到 issue（只有「已接手」）。
+4. issue 交接先评论后 intake：intake 网络失败时 `state.json` 不落盘，下一小时重试会重复评论「已接手」。
+5. 同一 issue 只交接一次：dev 任务失败/丢弃后 intake 按 `source_key` 一律 skipped，要重做得人工重新发起。
+6. E2E 残留待清理：get-ui#2 仍 open + `agent-take`；草稿 MR get-ui!10（旧 get-dev）、get-ui!11（cijian）仍 opened。
+
 ## 实施时容易踩的
+
 
 - **get-ui 的 `npm ci` 需要 GITLAB_TOKEN 做 npm registry 认证**
   （`//git.getneuton.com:8090/:_authToken`，见 verify.d/get-ui.sh）——装依赖必须 worker

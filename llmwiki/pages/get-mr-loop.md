@@ -77,6 +77,14 @@ cd ~/get/get-dev/agent && python3 -c "import gitlab as g; print(g.mr_notes_since
 - 方案 / 结果**不回帖到 issue**（issue 上只有 gate 那句「已接手」）；
 - get-quick-model 本地 mvn 编译是坏的（pre-existing），列进 `verify_informational`，失败只记文案。
 
+## 库改动发布链（model-explainer/frontend，全自动，docs/16 §10）
+
+改到 npm 库源码的 MR：①同一 MR 里 bump 版本（`npm version patch --no-git-tag-version`）；
+②merge 后系统自动在 merge 提交上打 `v<版本>` tag → CI 自动 npm publish；③worker 轮询
+registry 就绪后在 get-ui 升依赖、开草稿 PR（描述埋 `<!-- cijian-issue: repo#iid -->`）；
+④issue 上跟踪两个 PR 状态并提醒「两个都要 merge 才生效」，B merge 后贴「已生效 ✅」。
+人工只 review + merge；get-ui CI 自动 build 部署。gate 的 `merged_seen` 首跑先种子基线。
+
 ## 重新处理一个已交接的 issue（去重键已被占用时）
 
 gate 按 `source_key` 幂等、`state.json` 记 sent-to-cijian，所以同一个 issue 只会建一次任务。

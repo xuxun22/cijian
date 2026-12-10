@@ -598,3 +598,13 @@ get-ui 新增本地 ExplainerView（标题改为 'Overview of Neural-Tree Web'�
 把错误结论写进 wiki 规则 → agent 为迁就它把组件 fork 进 get-ui（!12 作废）、改了架构。
 修：get-dev wiki Ownership 段改回渲染链路事实（e0aa631）；prompt 改为「证据优先、冲突时先展示
 证据；只为文案绝不 fork 组件」（e1b075d）。见 pages/gotcha-get-ui-copy-ownership.md。
+
+## [2026-12-10] decision | 库改动发布链全自动（docs/16 §10）：bump→merge→自动 tag 发布→get-ui 升依赖 PR→issue 跟踪两 PR
+
+爸爸定调：任何 model-explainer 的 UI/library 改动要 ①bump version ②自动打 tag ③改 get-ui 里
+library version 开 PR ④issue 里跟踪两个 PR 状态、提示两个都 merge 才生效。
+实现：execute prompt 强制 npm version patch（白名单放行 npm version）；gate 新增 agent_merged_mrs
+（merged_seen 基线去重）→ intake merged 批次 → post_merge 零模型收尾任务：worker 在 merge 提交上
+打 v<版本> tag（CI 见 tag 自动 publish）、轮询 registry 就绪后在 get-ui npm install 升依赖并开草稿
+PR（描述埋 cijian-issue marker）、issue 贴两 PR 状态与「两个都要 merge」提醒，B merge 后经 marker
+贴「已生效」。测试：api 220、agent 306、gate 12 全绿。见 pages/get-mr-loop.md。

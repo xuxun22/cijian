@@ -390,6 +390,29 @@ curl -sS -X POST "$CIJIAN_API_URL/api/agents/dev/intake" \
 | wiki 复制进 workspace 的信息过时 | 每任务现复制；wiki 维护流程不变（人/二期） |
 | 回退 | 卸 launchd 或 intake 404 即静默停摆，get 侧零损害；cijian 侧改动全部 project-gated |
 
+## 10. 库改动发布链（2026-12-10 落地，全自动）
+
+任何改到 `model-explainer/frontend/`（npm 库 `@get-aico/get-explainer-view` 源码）的 MR：
+
+1. **版本 bump 并入同一 MR**：execute prompt 要求 `frontend/` 下 `npm version patch
+   --no-git-tag-version`（shell 白名单放行 `npm version *`）。
+2. **merge 后自动打 tag**：gate 每小时扫 agent 自己开的、新 merge 的 MR（`agent_merged_mrs`，
+   `state.merged_seen` 去重；首次运行先种子基线，不把历史 MR 当新活）→ intake `merged` 批次 →
+   `source_key = get-aico/<repo>!<iid>#m`（每 MR 一次）→ post-merge 收尾任务（零模型）：
+   worker 读 merge 提交里的 `frontend/package.json` 版本，`v<版本>` 不在 origin 就打上推上去
+   （CI `publish:explainer-ui` 见 tag 即 npm publish）；轮询 registry（`npm view`，约 3 分钟
+   超时）确认发布完成。
+3. **get-ui 升依赖 PR 自动开**：worker 用临时 npmrc（GitLab registry token）在 get-ui worktree
+   里 `npm install @get-aico/get-explainer-view@<ver> --save`，验证（`npm run build`）后推分支、
+   开草稿 PR（标题「【get-ui】升 @get-aico/get-explainer-view 到 vX」；描述埋
+   `<!-- cijian-issue: <repo>#<iid> -->` 标记）。
+4. **issue 上跟踪两个 PR 状态**：A merge 时贴「已 merge、v 已发布、B 已开——两个 PR 都要 merge
+   才生效」；B（get-ui 升依赖 PR）merge 时经 marker 找回 issue 贴「两个都已合并，改动已生效 ✅」。
+   库仓的 issue 任务在开草稿 PR 的回帖里也带发布链提醒。
+
+人工只做两件事：review 两个 PR、merge。get-ui merge 到 main 后 CI `build_and_deploy` 自动
+build 并部署 dev，不需要手动 build。停摆场景（registry 3 分钟没就绪）只发微信通知、不自动重试。
+
 ## 8. 二期展望（2026-11 时点；其中「MR 评论响应」「CI 红自动修复」已随 §9 于 2026-12-09 落地）
 
 post-merge followup 分支、方案/结果回贴 GitLab issue 评论、

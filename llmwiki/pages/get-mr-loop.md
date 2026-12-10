@@ -2,6 +2,11 @@
 
 > 日期：2026-12-09 · 仓库：cijian-api / cijian-agent / get-dev(gate) · 类别：howto|decision
 > 状态：已实现（随当批代码一起提交上线） · 契约正本：`docs/16-get-takeover-plan.md` §9
+>
+> **⚠️ 分工（2026-12-10 爸爸定）**：get 产品线的知识正本在 **get-dev 仓**
+> `~/get/get-dev/wiki/concepts/cijian-dev-loop.md`（get-dev 是 get 的入口，爸爸有时绕过 cijian
+> 直接在 get-dev 上开发）。本页只留 **cijian 侧实现笔记**；流程、规则、坑的用户视角描述以
+> get-dev 为准，别在这里重复维护第二份。
 
 ## 是什么
 
@@ -84,6 +89,18 @@ cd ~/get/get-dev/agent && python3 -c "import gitlab as g; print(g.mr_notes_since
 registry 就绪后在 get-ui 升依赖、开草稿 PR（描述埋 `<!-- cijian-issue: repo#iid -->`）；
 ④issue 上跟踪两个 PR 状态并提醒「两个都要 merge 才生效」，B merge 后贴「已生效 ✅」。
 人工只 review + merge；get-ui CI 自动 build 部署。gate 的 `merged_seen` 首跑先种子基线。
+
+## 发布链首跑踩的实现坑（cijian-agent / gate 侧，均已修）
+
+用户视角的表在 get-dev `concepts/cijian-dev-loop.md`；这里是代码落点：
+
+| 坑 | 现象 | 修在哪 |
+|---|---|---|
+| gate merge 事件首跑种子 | 新 gate 第一次 `check` 把所有已 merge 的 MR 记进 `merged_seen`，刚 merge 的 !26 被吞 | 手工种基线（排除新 MR）再 wake；机制本身保留 |
+| 读 merge 提交前没 fetch | `git show <sha>:frontend/package.json` 找不到对象 → 误报「没 bump 版本」 | `_publish_library_tag` 先 `devwork.fetch_ref(repo, "main")`（a6d30c3） |
+| npm registry 元数据 ~15 分钟缓存 | 发布 pipeline 成功了，`npm view` 仍只有旧版本 → 就绪轮询假阴性 | `gitlab.package_version_exists` 走 Packages API；`npm_install_package` 遇 `No matching version`/404 重试（e86f94f） |
+| `npm install --save` 先改文件再解析 | notarget 失败但 package.json 已写成新版本 → 提交扫进改动，PR 描述却写「升级失败」 | 同上（先确认就绪再装） |
+| post-merge 短路写在模型执行器之后 | 每轮收尾白跑一次 opencode（A 轮 ~8 分钟），`duration_ms=0` 掩盖；setup 的 npm install 兜底动 lockfile → B 轮意外提交、走错回帖分支 | `_dev_execute` 在知识装配/setup/模型之前短路（bd98acc） |
 
 ## 重新处理一个已交接的 issue（去重键已被占用时）
 

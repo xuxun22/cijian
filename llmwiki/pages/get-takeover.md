@@ -1,5 +1,7 @@
 # get 产品线接管调研（get-dev → cijian-agent）
 
+> **get 侧流程/规则/坑的正本在 get-dev 仓 `wiki/concepts/cijian-dev-loop.md`**（2026-12-10 起）；本页是 cijian 侧的调研与落地记录。
+
 > 日期：2026-11-18 · 仓库：cijian（本文）/ get-dev · 类别：overview · 状态：现行（**一期已于 2026-11-19 实现、2026-11-20 E2E 跑通；现状与缺口见文末「2026-12-09 更正」**；设计正本 `docs/16-get-takeover-plan.md`，落点见本文「一期落地清单」）
 
 ## 是什么

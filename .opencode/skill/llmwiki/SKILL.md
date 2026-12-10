@@ -74,6 +74,12 @@ grep -ri "<任务关键词>" /Users/xuxun22/work/cijian/llmwiki/
 - 明文密钥/口令**永不写入**（写存放位置即可，见 env-and-secrets）
 - 条目要短、事实性、可 grep；一个条目一个主题
 - 已被 docs/（04 契约、05 数据模型、ADR）正式记载的设计决策，在 wiki 里放链接即可，不要复制正文
+- **get 产品线的知识正本在 get-dev 仓**（2026-12-10 爸爸定）：`~/get/get-dev/wiki/`，入口页
+  `concepts/cijian-dev-loop.md`，gate 契约在 `concepts/agent-gate.md`。凡是 get 的流程、规则、
+  发布链、坑、手工操作——**先写进 get-dev wiki**（英文条目、登记它的 index.md/log.md，
+  用完 `git add <具体文件>` 提交推送，别碰别人的未提交文件）；cijian llmwiki 只留 cijian 侧
+  实现笔记并在页首放指针，不要维护第二份。原因：get-dev 是 get 的入口，爸爸有时绕过 cijian
+  直接在 get-dev 上开发。
 
 ### 5. 提交前 Harness 检查清单（强制，全绿才准 push）
 

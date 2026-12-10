@@ -608,3 +608,17 @@ library version 开 PR ④issue 里跟踪两个 PR 状态、提示两个都 merg
 打 v<版本> tag（CI 见 tag 自动 publish）、轮询 registry 就绪后在 get-ui npm install 升依赖并开草稿
 PR（描述埋 cijian-issue marker）、issue 贴两 PR 状态与「两个都要 merge」提醒，B merge 后经 marker
 贴「已生效」。测试：api 220、agent 306、gate 12 全绿。见 pages/get-mr-loop.md。
+
+## [2026-12-10] decision | get 的知识正本搬进 get-dev 仓：cijian wiki 只留实现笔记和指针
+
+爸爸：get-dev 是 get 产品系列的入口，有时会绕过 cijian 直接基于 get-dev 开发——所有关于 get 的
+信息尽可能放在 get-dev。对照账（这次测试发现的 11 个问题）：搬之前 get-dev 只有 2 个
+（改错仓的正确版、发布链 4 步），且它的 index/log 没登记、AGENTS.md 顶部还写着已退役的
+「企微批准」流程（会误导）；cijian wiki 有 6 个；4 个哪都没记（fetch main、registry 元数据
+缓存、npm --save 先改文件、post-merge 短路位置）。
+落地：get-dev 新建 `concepts/cijian-dev-loop.md` 作正本（流程/循环/发布链/规则/8 个坑/手工操作），
+更新 `concepts/agent-gate.md`（work 原因 + state 键）与 AGENTS.md，index/log 登记（88d9105）；
+cijian 这边 get-mr-loop / get-takeover 顶部加指针、补 5 条实现坑的代码落点。
+规矩写进 `.opencode/skill/llmwiki/SKILL.md` 纪律。顺带修掉 B 轮没贴「已生效」的根因
+（cijian-agent bd98acc：post-merge 短路位置 + setup 污染）。
+顺手修：get-takeover 在 index.md 里被我之前的编辑误删成孤儿页，已补回。

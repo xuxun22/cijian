@@ -622,3 +622,11 @@ cijian 这边 get-mr-loop / get-takeover 顶部加指针、补 5 条实现坑的
 规矩写进 `.opencode/skill/llmwiki/SKILL.md` 纪律。顺带修掉 B 轮没贴「已生效」的根因
 （cijian-agent bd98acc：post-merge 短路位置 + setup 污染）。
 顺手修：get-takeover 在 index.md 里被我之前的编辑误删成孤儿页，已补回。
+
+## [2026-12-11] gotcha | 排查脚本用了真 GitLab 客户端：在 get 的 issue 上多发了一条「已生效」
+
+12-10 09:55 复盘 B 轮回帖时，第一版复现脚本给 worker 挂的是真 `GitLab` 客户端、只打桩了 commit/cleanup，
+脚本在 cleanup 处崩掉之前已经真的往 model-explainer#1 贴了一条「已生效 ✅」；四分钟后我又手工补了一条
+（当时没回头复核），issue 上出现重复。12-11 发现后删掉误发的那条（note 223），保留信息更全的一条。
+预防：复现/排查脚本一律给写接口打桩（`issue_note` / `mr_note` / `create_draft_mr`），或先确认目标方法
+不会被调用；补发任何回帖前先重新拉一遍现状。get-dev 正本页不受影响（它记的是机制，不是这次操作）。

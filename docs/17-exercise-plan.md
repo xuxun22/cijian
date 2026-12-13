@@ -217,6 +217,23 @@ result:  { ok, sheet_id, count, text: 「布丁的复习卷好了（一张 A4）
       孩子做完拍照回传，卷首 #id8 自动关联，回「收」后按错题回写 mastery。
 ```
 
+### paper.typeset（复习单原文排版 PDF，2026-12-13）
+```
+payload: { from_user, text, filename? }
+         # 意图解析在 api（parsePaperTypeset）：「排成 PDF」「把这段排成多页 A4」
+         # 正文优先取同一条消息；只发指令时取最近 30 分钟入站原文，模型不转写
+worker:  逐行分类（标题/大题/题号/小项/正文）→ block 内尽量不跨页
+         → 填空下划线与括号占位包不可断 span
+         → A4 HTML（@page 页码）→ Chrome headless PDF
+         → 逐字校验：HTML .ln 文本必须与原文行数组完全一致，否则报失败
+         → 数 PDF 页数 + 浏览器量横向/超页高溢出（拿不到浏览器就保守估算）
+         → POST /api/agents/ai/papers/typeset/:id/content?to=&filename=
+result:  { ok, id, filename, pages, overflow, overflow_details, font_pt, line_count,
+           text: 「排好了：<文件名>，共 N 页，没有内容溢出。」 }
+备注：    字号 11.5pt、硬下限 10.5pt；装不下多分页，绝不缩字号或删字。
+          极端超宽下划线不截断，明确报「横向溢出」，PDF 照原文生成。
+```
+
 ### paper.review（每日复习提醒，2026-11-23；2026-11-27 改直接推题干）
 ```
 schedule: 每天 19:00（sch_paper_review）→ agent 巡检本地 wrong_items

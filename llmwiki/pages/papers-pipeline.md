@@ -123,16 +123,33 @@
 
 ## 微信意图路由：登记表 + chat 工具兜底（2026-11-23）
 
-- **路由登记表**（api `routes/intents.ts`）：六条文本意图集中声明、顺序即优先级——
+- **路由登记表**（api `routes/intents.ts`）：七条文本意图集中声明、顺序即优先级——
   `paper.ingest`（收卷）→ `paper.confirm`（收/不收/第N题/算式）→ `paper.query`（错题查询）
-  → `paper.sheet`（出复习卷）→ `daily.feedback`（每日看见）→ `outing.feedback`（出门）；
-  都不中才落 `chat.reply`。新增意图 = 加一行 + 原句回归测试；测试固定了顺序。
+  → `paper.sheet`（出复习卷）→ `paper.typeset`（排 PDF）→ `daily.feedback`（每日看见）
+  → `outing.feedback`（出门）；都不中才落 `chat.reply`。新增意图 = 加一行 + 原句回归测试；
+  测试固定了顺序。
 - **chat 工具兜底**（agent `mcp_server.py`）：`paper_wrongs`（本地 papers.db 直读，
   与 paper.query 同文案）与 `paper_review_sheet`（POST 能力面 `/api/assistant/cap/papers/sheet`
   → 入队 paper.sheet，避免在 chat 里嵌套 opencode）。提示词硬规则：问错题必须先调工具、
   不许拿打卡记录编（2026-11-23 实测「汇总下最近布丁错的题」没命中正则，chat 编了
   「具体哪几道没记」——现在正则命中走快路，漏了也有工具兜底）。
 - 原则：**命令走确定性规则，问题走工具**；破坏性操作（收/丢弃/纠错）永不交给模型。
+
+## 复习单原文排版 PDF（2026-12-13）
+
+- **目标**：把家长发来的完整复习单文字**逐字**排成多页 A4 PDF，只做分行/分页/字号/间距，
+  不改写、不增删、不改标点。字号 11.5pt、硬下限 10.5pt——装不下就多分页，宁可不缩字号。
+- **正文来源**：api `parsePaperTypeset` 只切指令、绝不 normalize 正文；`resolveTypesetBody`
+  优先用同一条消息里的正文，只发「排成 PDF」时取最近 30 分钟入站原文（跳过指令本身）。
+- **排版核心**（agent `papers/typeset.py`）：行首正则分标题/大题/题号/小项 → 成块且
+  `break-inside: avoid`；填空下划线与空括号包 `.nowrap` span；@page 页脚页码；Chrome
+  headless 出 PDF；HTMLParser 抽 `.ln` 文本与原行数组严格比对（逐字校验）；浏览器量横向
+  溢出/超页高块，拿不到 Chrome 时退回保守估算。
+- **交付**：工具 `paper_typeset` → `/api/assistant/cap/papers/typeset` 入队；agent 直传
+  `/api/agents/ai/papers/typeset/:id/content?to=&filename=`，api 按自定义文件名发企微
+  `sendFile`（不落服务器盘）。回执固定报文件名、总页数、有无内容溢出。
+- 测试：`tests/test_papers_typeset.py` + api `test/paper.test.ts`（指令切割、正文回看窗口、
+  文件名校验、意图顺序）。
 
 ## 错题闭环：答案留存 + 复习卷 + 提醒 + 看见（2026-11-23）
 

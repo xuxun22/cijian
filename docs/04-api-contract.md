@@ -516,6 +516,14 @@ token = base64url(`media_id.exp`) + HMAC-SHA256（同 `FILE_URL_SECRET`），有
 
 接口不兼容变更：先在本文档加「v1.x 变更记录」小节，三仓同步实现后再合入；家庭规模不引入 URL 版本号。
 
+## v1.9 变更记录（2026-12-13 · 复习单排版 PDF）
+
+- 新增任务类型 `paper.typeset`：把入站原文**逐字**排成多页 A4 PDF（只分页/调间距，不改写、不增删、不改标点）；正文 11.5pt，硬下限 10.5pt，装不下就多分页
+- 微信意图「排成 PDF / 排版成 PDF / 导出 PDF」：正文优先取同一条消息；只发指令时取最近 30 分钟入站原文（`parsePaperTypeset` / `resolveTypesetBody`）。没有正文直接回提示，不入队
+- 新增助手能力面 `POST /api/assistant/cap/papers/typeset`：模型工具 `paper_typeset` 调它，不传正文，由 API 取原文入队
+- 新增 `POST /api/agents/ai/papers/typeset/:id/content?to=&filename=`：PDF 内存直传，按 `filename` 发企微文件消息（不落服务器盘）
+- 排完回执固定报：文件名、总页数、有无内容溢出
+
 ## v1.7 变更记录（2026-11-20 · 打卡分孩子）
 
 - `checkin_projects` 新增 `child` 列（项目归属小朋友；空 = 全家/未分组），API 项目对象返回 `child`

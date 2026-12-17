@@ -1,6 +1,6 @@
 # Agent 技能化升级：盘点结论与实施进度
 
-> 日期：2026-12-17 · 仓库：cijian（设计）/ cijian-skills / cijian-agent / cijian-api / cijian-mp / get-dev · 类别：overview · 状态：**已批准，实施中**（P0–P2 已落地；P2 代码在 worktree 待提交部署，P3、P4 待做）
+> 日期：2026-12-17 · 仓库：cijian（设计）/ cijian-skills / cijian-agent / cijian-api / cijian-mp / get-dev · 类别：overview · 状态：**已批准，实施中**（P0–P2 已上线，P3、P4 待做）
 > 正本：`docs/19-agent-skills-plan.md`（方案、挂载矩阵、回顾流程、实施步骤）与 `adr/ADR-010-agent-level-skills.md`；
 > 本页只留盘点结论、已实测的事实与查证入口。
 

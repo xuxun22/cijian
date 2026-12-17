@@ -1,6 +1,6 @@
 # 19 · Agent 技能化升级：技能上升为 agent 级能力
 
-> 状态：**已批准（2026-12-17，默认决策）· 实施中**——P0–P2 已落地（P2 待提交部署），P3、P4 待做（进度见 §12） · 日期：2026-12-17
+> 状态：**已批准（2026-12-17，默认决策）· 实施中**——P0–P2 已上线（2026-12-17），P3、P4 待做（进度见 §12） · 日期：2026-12-17
 > 参考：anthropics/skills `skill-creator`（Apache-2.0，上游 b9e19e6）；Karpathy llmwiki（`llmwiki/HOME.md`）
 > 相关：`docs/13`（AI 任务平面）、`docs/14 §9.3 / §9.7`（技能、技能自改进）、`docs/15 §4.6`、`docs/16 P9`（公司↔家庭隔离）
 > 决策记录：`adr/ADR-010-agent-level-skills.md`
@@ -311,7 +311,7 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
 |---|---|---|
 | P0 | ✅ 2026-12-17 | 探针 7 项全过；`cijian-skills` 已建（私有；远端为空，首次推送等「提交」） |
 | P1 | ✅ 2026-12-17 | `llmwiki` 合三为一、`verify-and-ship` 拆出；全局挂载；三处旧拷贝已删（get-dev 那处随首批提交） |
-| P2 | ✅ 2026-12-17（代码在 worktree，待提交部署） | agent / api / mp 三仓在 `~/work/.worktrees/<仓>`（分支 `feat/agent-skills`）；6 篇技能在技能仓；真模型联调通过 |
+| P2 | ✅ 2026-12-17 上线 | 技能仓 `aa10c32`、api `7c5bced`、mp `34ff93a`、agent `fdb3aad`、cijian 文档 `78ce284`；CI / Deploy 绿，agent 已重启，worktree 已清 |
 | P3、P4 | 待做 | — |
 
 **首批提交（2026-12-17）包含**：

@@ -13,6 +13,7 @@
 - [privacy-iron-law](pages/privacy-iron-law.md) — **铁律：腾讯云服务器不存任何家庭私密信息（≤7 天缓存通道可，判据=随时删服务器不丢数据）；真相源=Mac mini；checkin 预览为缓存、合规**
 - [papers-pipeline](pages/papers-pipeline.md) — 错题本（docs/17）：第 1 步已上线——本地 papers.db、AirDrop 图片扫描、180s 多页分组、年级自动成长
 - [weekend-outing](pages/weekend-outing.md) — 周末亲子活动：每周五 19:00 推 0-5 个上海亲子选项（周六/日天气、年龄、费用、预约截止、距离排序），回 1-N 与「反馈：…」；偏好即时固化家庭 wiki
+- [longevity-tips](pages/longevity-tips.md) — 每日健康小贴士：HowToLiveLonger 子模块每次 `git pull` 最新，08:00 全家（含孩子）广播 1 主题 + 2-3 条建议；模型失败中文兜底
 - [get-takeover](pages/get-takeover.md) — get 产品线（GitLab get-aico 9 仓）由 cijian agent 接管开发的调研与一期落地记录；**get 侧流程/规则/坑的正本在 get-dev 仓 wiki（入口 `concepts/cijian-dev-loop.md`）**，cijian 这边只留实现笔记和指针
 - [get-mr-loop](pages/get-mr-loop.md) — **cijian 侧实现笔记**（get 流程正本在 get-dev 仓 wiki `concepts/cijian-dev-loop.md`）：get 完全无人值守 + PR 评论/CI 红迭代 + 库改动发布链（docs/16 §9/§10）**：issue → GLM 方案 → deepseek 执行 → 自动 Draft PR；评论/CI 红自动迭代；改错仓按证据跨仓承接；**库改动（model-explainer/frontend）：bump 版本 → merge 后自动打 tag 发布 → get-ui 升依赖 PR → issue 跟踪两个 PR（都 merge 才生效）**；CI 连修 2 轮停手；人工只 review/merge
 - [memory-layers](pages/memory-layers.md) — 记忆长短期分层：动态 id + 命中观测 + 60 天归档（默认 dry-run）+ `memory_search` 晋升

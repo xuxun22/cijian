@@ -541,6 +541,18 @@ token = base64url(`media_id.exp`) + HMAC-SHA256（同 `FILE_URL_SECRET`），有
 - 自动指派（AI 提示 / 唯一未完成）跳过 `media_type=none`，媒体不能被指派到手动项目
 - 部署时幂等种入两个手动项目：`cp_math` 每日口算（字段 题数/错题）、`cp_rope` 跳绳（字段 个数/组数）（固定 id，重复执行不重复插入）
 
+### 每日健康小贴士（v1.9）
+
+- 任务 `longevity.tip`（priority 65，maxAttempts 2，serialized）：scheduler 每天 08:00 入队，
+  payload 带计划日的上海日期；agent 每次先 `git pull --ff-only origin main` 上游
+  `HowToLiveLonger`（submodule 位于 `external/HowToLiveLonger`），再按家庭向白名单选题生成
+  1 个主题 + 2-3 条建议。
+- 报果字段：`date`、`record_id`、`upstream_commit`、`title`、`tips`（2-3 条）、`evidence`、
+  `source_url`、可选 `fallback`。
+- API 校验后发给所有 `wecom_users.active = 1` 成员（含孩子账号），超 2048 字节按现有
+  `chunkText` 分片；结果只存 `ai_tasks.result`，不新增内容表。拉取失败任务失败重试，不发送旧内容。
+- 素材每次拉取最新上游；不把上游 `skills/howtolivelonger` 原样挂进 `cijian-skills`。
+
 ## v1.8 变更记录（2026-11-27 · 周末亲子活动）
 
 - 「周六出门建议」改为「周末亲子活动」：每周五 19:00 推送，查周六/周日天气，从浦东 1 小时交通圈推荐 0-5 个

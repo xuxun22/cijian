@@ -668,3 +668,17 @@ worker（新 ai/skillmount.py）：shared + 本项目 scope 拷进一次性工�
 等「提交」）。爸爸定统一为后者：改动留工作区、汇报 diff、回「提交」再 commit + push，没有例外。
 落地在 cijian-skills 的 llmwiki 与 verify-and-ship 的 references/get.md。注意 get-dev 的 gate 每小时会把
 暂存区的一切提交推送，所以「提交」之前不要 git add。
+
+## [2026-12-17] feat | 每日健康小贴士：HowToLiveLonger 子模块 + 每日 08:00 全家广播
+
+cijian 仓以 submodule 加入 `external/HowToLiveLonger`；API 新增 `longevity.tip`
+（priority 65、maxAttempts 2、serialized）与 `sch_longevity_tip`（daily 08:00），
+scheduler 注入上海日期；`services/longevity.ts` 校验结果（2-3 条建议/来源/依据）、拼文案、
+查全部 `wecom_users.active = 1`（含孩子），`deliverChat` 广播并按 `alreadySent` 去重。
+agent 新增 `ai/longevity.py` + `prompts/longevity-tip.md`：每次先 `pull_upstream`
+（detached HEAD 先切 main 再 `git pull --ff-only origin main`，失败抛 RunnerError 重试，
+不发旧内容）；按日期从 29 个家庭向白名单 id 稳定轮换；模型失败/JSON 不合规用中文
+summary+takeaway/action 兜底。不挂上游 howtolivelonger 技能（前缀/lint/最新拉取语义不合）。
+测试：api 237 绿（新增 longevity 5 + scheduler 断言），agent longevity 12 绿（全量 354 绿）。
+代码经 worktree `cijian-agent-longevity` / `cijian-api-longevity` 提交并合并 main 上线。
+见 [longevity-tips](pages/longevity-tips.md) 与 docs/20。

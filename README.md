@@ -41,8 +41,11 @@ docs/
 ├── 17-exercise-plan.md        错题本
 ├── 18-weekend-outing.md       周末亲子活动
 ├── 19-agent-skills-plan.md    Agent 技能化升级（技能上升为 agent 级能力；技能正文在 ~/work/cijian-skills）
+├── 20-daily-longevity-tips.md 每日健康小贴士（HowToLiveLonger 子模块 + 每天 08:00 全家广播）
 ├── adr/                     架构决策记录 ADR-001 ~ 010
 └── research/                调研素材
+
+external/HowToLiveLonger/    上游健康证据仓（git submodule；agent 每次任务 git pull 最新）
 
 llmwiki/                     开发经验维基（LLM 维护，Karpathy 模式，本仓根目录）
 ├── HOME.md                    使用说明

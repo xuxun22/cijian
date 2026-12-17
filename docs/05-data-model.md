@@ -373,6 +373,19 @@ CREATE TABLE IF NOT EXISTS outing_feedback (
   `outing.prefs`（priority 26、maxAttempts 3，反馈后固化 wiki）。
 - `ai_capabilities` 增 `outing.suggest`；`outing.prefs` 仅在 wiki 可写时声明。
 
+### 每日健康小贴士（v1.9）
+
+> 设计见 docs/20。不新增内容表：结果存 `ai_tasks.result`，发送记录复用 `wecom_messages`。
+
+种子（幂等）：
+
+- `schedules` 新增 `sch_longevity_tip`：`daily 08:00` → `longevity.tip`（Asia/Shanghai）；
+  scheduler 入队时补 `date=计划时间的上海日期`。
+- `ai_tasks.type` 新增 `longevity.tip`（priority 65、maxAttempts 2、serialized）。
+- `ai_capabilities` 增 `longevity.tip`。
+- 落地配置：cijian 仓 `external/HowToLiveLonger` 为上游 git submodule；agent 每次任务先
+  `git pull --ff-only origin main`，不固定上游 commit。
+
 ## 状态转换规则（api 实现依据）
 
 打卡媒体（v1.4）：

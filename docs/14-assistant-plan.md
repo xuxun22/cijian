@@ -104,6 +104,7 @@ CREATE TABLE schedules (
 |---|---|---|---|
 | `chat.reply` | 5 | 否 | 微信对话回复 |
 | `digest.daily` | 60 | 是 | 每日 AI 日报（8:07） |
+| `longevity.tip` | 65 | 是 | 每日健康小贴士（8:00，全家广播） |
 | `digest.weekly` | 70 | 是 | 产业专刊（周一 8:37） |
 | `reminder.fire` | 20 | 否 | 日程提醒（每 30 分钟扫一次） |
 | `assistant.wiki.write` | 40 | 是 | 记忆写入（与 shine wiki 共用串行队列） |
@@ -142,6 +143,7 @@ CREATE TABLE schedules (
 | 家庭日程 08:00 | `reminder.fire` 08:00 |
 | 事件前提醒 每 5 分钟 | `reminder.fire` 每 30 分钟 |
 | —（v1.6 新增） | `shine.daily` 20:45（每日看见） |
+| —（v1.9 新增） | `longevity.tip` 08:00（每日健康小贴士，全家广播） |
 
 ## 9. 记忆
 

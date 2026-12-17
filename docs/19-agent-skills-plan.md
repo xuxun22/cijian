@@ -1,6 +1,6 @@
 # 19 · Agent 技能化升级：技能上升为 agent 级能力
 
-> 状态：**已批准（2026-12-17，默认决策）· 实施中**——P0、P1 已落地，P2–P4 待做（进度见 §12） · 日期：2026-12-17
+> 状态：**已批准（2026-12-17，默认决策）· 实施中**——P0–P2 已落地（P2 待提交部署），P3、P4 待做（进度见 §12） · 日期：2026-12-17
 > 参考：anthropics/skills `skill-creator`（Apache-2.0，上游 b9e19e6）；Karpathy llmwiki（`llmwiki/HOME.md`）
 > 相关：`docs/13`（AI 任务平面）、`docs/14 §9.3 / §9.7`（技能、技能自改进）、`docs/15 §4.6`、`docs/16 P9`（公司↔家庭隔离）
 > 决策记录：`adr/ADR-010-agent-level-skills.md`
@@ -311,7 +311,8 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
 |---|---|---|
 | P0 | ✅ 2026-12-17 | 探针 7 项全过；`cijian-skills` 已建（私有；远端为空，首次推送等「提交」） |
 | P1 | ✅ 2026-12-17 | `llmwiki` 合三为一、`verify-and-ship` 拆出；全局挂载；三处旧拷贝已删（get-dev 那处随首批提交） |
-| P2–P4 | 待做 | — |
+| P2 | ✅ 2026-12-17（代码在 worktree，待提交部署） | agent / api / mp 三仓在 `~/work/.worktrees/<仓>`（分支 `feat/agent-skills`）；6 篇技能在技能仓；真模型联调通过 |
+| P3、P4 | 待做 | — |
 
 **首批提交（2026-12-17）包含**：
 
@@ -322,6 +323,41 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
    同一批在 cijian 的 `llmwiki/pages/get-takeover.md` 顶部补一条更正。
 4. 没有 agent 代码改动，不用重启 agent。
 
+**P2 实测**（真模型，`cijian-agent/scripts/dev_channel_probe.py`，不碰生产）：
+
+- cijian「打卡页加本周合计」：计划 343s（GLM-5.4）带【能力拆分】（技能：无，并说明「口径是确定性规则、
+  留在页面代码里」）→ 执行 49s → 改 cijian-mp 3 个文件 → typecheck 通过；worktree 与分支已清。
+- get 重放 12-10 的标题文案事故：计划 217s，正确定位到 `model-explainer/frontend/src/lib/ExplainerView.jsx`、
+  get-ui 标「查过不用改」并给出证据（import 与 lockfile）、同 PR bump 版本，还发现 KNOWLEDGE 记录与
+  worktree 现状对不上并给出两种分支的处理。工作区技能列表只有 shared + get 六篇。
+- 自动化：agent 342 项（新增 20）、api 230 项（新增 1）、ruff / compileall / typecheck / build 全绿。
+
+**P2 落地时与原计划的出入**：
+
+1. **必读技能由 worker 直接内联正文**（frontmatter `metadata.required_for: plan | execute`），
+   不是「profile 点名 + 事件流核对，没加载就重跑」。保证一样，但是确定性的：省一步、不用重跑。
+   挂载照做——随附文件可读，没声明必读的技能模型按需加载。
+2. **项目挂哪些 scope 不写进 `repos.json`**：项目名就是 scope 名（`shared` + `projects/<项目名>`），
+   没有配置也就没有配错的机会；部署不用动 `repos.json`。
+3. 计划没写【能力拆分】：带提示重跑一次；还没有照常放行，微信标题标「没写能力拆分」，
+   `decomposition` 为空。技能仓不可用时退到最小骨架，任务不失败。
+4. cijian 的计划多了【验证】一段（原来只有 get 有）。`get-ownership` 同时承接原 prompt 的
+   「跨仓影响分析（MANDATORY）」。
+5. 开发在 worktree 里做，不碰主检出：主检出是生产 agent 的代码目录，也是编码通道 `ship_to_main`
+   的合并目标，脏了会让微信里的「提交」失败。
+
+**P2「提交」时要做的**：
+
+1. `cijian-skills`：commit + push（6 篇技能、README、lint）；CI 绿。
+2. `cijian-api`：worktree 分支提交 → 合并进 `~/work/cijian-api` main → push（自动上线，之后抽查 health）。
+3. `cijian-mp`：同上 → push（CI 传开发版）。
+4. `cijian-agent`：worktree 分支提交 → 合并进 `~/work/cijian-agent` main → push →
+   `launchctl kickstart -k "gui/$(id -u)/com.cijian.agent"` 重启 → 看日志正常起来。
+   先合并、紧接着重启，缩短「新 prompt + 旧代码」的窗口。
+5. `cijian`：commit + push 本批文档。删三个 worktree 与 `feat/agent-skills` 分支。
+6. 不用改 `repos.json` / `agent.env`（`CIJIAN_SKILLS_DIR` 默认 `~/work/cijian-skills`）。
+7. 上线后看第一条编码任务日志里有「工作区已装配技能」。
+
 落地时与原计划的出入：
 
 1. **get-dev 的项目级副本与 `AGENTS.md` 第 13 行留到「提交」时再删改**，并一并推送。
@@ -331,8 +367,8 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
 2. **`repos.yaml` 的登记随首次推送一起提交**：远端还是空的时候登记，会让 `bootstrap-repos.sh`
    在空仓上提交失败。
 3. **两份旧 llmwiki 对「get wiki 何时提交」写得不一致**：cijian 版（12-10）说在 cijian 侧任务里写完就
-   `git add <具体文件>` 提交推送；get-dev 版说等用户回「提交」。合并版把两种场景分开写、点明区别。
-   要不要统一成一种，待爸爸定。
+   `git add <具体文件>` 提交推送；get-dev 版说等用户回「提交」。**已统一（2026-12-17 爸爸定）：都等「提交」**，
+   「cijian 侧写完就推」的例外取消——公司仓，没经人看过的东西不推，和 cijian 各仓一致。
 
 ---
 

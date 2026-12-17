@@ -650,3 +650,21 @@ shared/llmwiki（正文 + references/cijian.md、get.md）取代三份拷贝，s
 ~/.config/opencode/skill 旧拷贝已删（旧全局拷贝还停在 11-18 的「推送等推送」版本）。
 验证：cijian / get-dev / cijian-api 三个目录加载到同一份技能。get-dev 的副本与 AGENTS.md 随提交一并删改
 （它的 gate 每小时会把暂存区的一切提交推送，所以不能先 git rm 放着）。见 pages/agent-skills-plan.md。
+
+## [2026-12-17] decision | Agent 技能化升级 P2：编码通道接入技能仓，计划带【能力拆分】（代码在 worktree，待提交部署）
+
+6 篇技能原样搬出四个 profile（plan-a-change / requirement-decomposition / execute-a-plan；get-ownership /
+get-library-release / get-pr-iteration），profile 瘦身成角色 + 工作区事实 + 输出格式并放行 skill。
+worker（新 ai/skillmount.py）：shared + 本项目 scope 拷进一次性工作区；required_for 的必读技能直接内联进消息
+（比「profile 点名 + 事件流核对」确定，不用重跑）；计划没写【能力拆分】带提示重跑一次，还没有就放行并标注；
+解析结果落 dev_tasks.decomposition，小程序详情页分两栏。项目挂哪些 scope 不进 repos.json：项目名即 scope 名。
+真模型联调（新脚本 scripts/dev_channel_probe.py，不碰生产）：cijian 计划→执行→typecheck 通过；get 重放 12-10
+文案事故，计划定位到 model-explainer/frontend、get-ui「查过不用改」并给证据；get 工作区技能只有 shared + get。
+规矩：改生产 agent 代码在 worktree 里做，主检出保持干净。见 pages/agent-skills-plan.md。
+
+## [2026-12-17] decision | get wiki 条目的提交时机统一成「等『提交』」
+
+两份旧 llmwiki 对 get wiki 何时提交写得不一致（cijian 版：cijian 侧任务写完就 git add 推送；get-dev 版：
+等「提交」）。爸爸定统一为后者：改动留工作区、汇报 diff、回「提交」再 commit + push，没有例外。
+落地在 cijian-skills 的 llmwiki 与 verify-and-ship 的 references/get.md。注意 get-dev 的 gate 每小时会把
+暂存区的一切提交推送，所以「提交」之前不要 git add。

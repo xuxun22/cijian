@@ -95,6 +95,7 @@ flowchart LR
 | `ai/runner.py` | opencode 子进程壳：准备 home/workspace、装 MCP、隔离配置、跑、抽文本 | `run`（对话/分析）、`run_dev`（编码） |
 | `ai/devwork.py` | 编码通道工作区：项目白名单、worktree、diff、commit、verify、cleanup | 提交与清理只在 worker 侧调用 |
 | `ai/skills.py` | 技能库：文件读写、lint、使用遥测、改动台账、回滚、归档/pin | 遥测与台账在本地状态目录，不进 wiki |
+| `ai/skillmount.py` | 技能装配：把技能仓里 shared + 本项目 scope 的技能拷进一次性工作区，必读技能内联进消息，解析计划的【能力拆分】 | 技能仓 `~/work/cijian-skills`（`CIJIAN_SKILLS_DIR`）；get 的工作区只挂 shared + get（P9） |
 | `mcp_server.py` | MCP stdio 服务，33 个工具：31 个走 `/api/assistant/cap/*`，`dev_commits` 读本机白名单仓的 git log（联网搜索已迁到原生 `websearch`） | 不直连数据库；小模型丢参数时用原文兜底 |
 | `ai/prompts/assistant-chat.md` | 对话人格 + 能力使用规则 + 不谈实现 | 随 `prepare_home` 每次拷进工作区 |
 | `ai/prompts/dev.md` | 编码 agent 人格 + 权限白名单 | 只认 worktree，禁止 commit/push/网络 |
@@ -270,6 +271,11 @@ flowchart LR
 幂等：处理完就移出 inbox；holding 文件名带 `media_id`，归档名以 API 为准，sync 每轮收敛——**崩溃重启也不需要状态文件**。
 
 ### 4.5 编码通道（计划 → 批准 → worktree → 提交）
+
+> 2026-12-17 起（`docs/19` P2，ADR-010）：plan / execute 的工作区会装配技能仓里 `shared` + 本项目 scope 的技能
+> （拷进 `.opencode/skills/`，profile 放行 `skill`）；frontmatter 带 `required_for` 的必读技能由 worker
+> 直接内联进消息。计划固定带【能力拆分】（代码 / 技能 / 评测 / 不拆），worker 解析成
+> `dev_tasks.decomposition`，小程序详情页分「代码 / 技能」两栏。profile 只剩角色、工作区事实、输出格式。
 
 ```mermaid
 sequenceDiagram

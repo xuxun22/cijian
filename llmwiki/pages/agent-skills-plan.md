@@ -1,6 +1,6 @@
 # Agent 技能化升级：盘点结论与实施进度
 
-> 日期：2026-12-17 · 仓库：cijian（设计）/ cijian-skills / cijian-agent / cijian-api / get-dev · 类别：overview · 状态：**已批准，实施中**（P0、P1 已落地，P2–P4 待做）
+> 日期：2026-12-17 · 仓库：cijian（设计）/ cijian-skills / cijian-agent / cijian-api / cijian-mp / get-dev · 类别：overview · 状态：**已批准，实施中**（P0–P2 已落地；P2 代码在 worktree 待提交部署，P3、P4 待做）
 > 正本：`docs/19-agent-skills-plan.md`（方案、挂载矩阵、回顾流程、实施步骤）与 `adr/ADR-010-agent-level-skills.md`；
 > 本页只留盘点结论、已实测的事实与查证入口。
 
@@ -49,7 +49,24 @@
 - 交互会话：`~/.config/opencode/opencode.json` 的 `skills` 数组列了 `~/work/cijian-skills/` 下的
   `shared`、`projects/cijian`、`projects/get`（改前备份 `opencode.json.backup-skills-mount-20261217`）。
 - 微信对话：不变，只有 family 技能。
-- 编码通道的一次性工作区：还不挂（P2 起由 worker 装配 shared + 本项目 scope）。
+- 编码通道的一次性工作区（P2）：worker 把 `shared` + 本项目 scope 拷进 `.opencode/skills/`
+  （`cijian_agent/ai/skillmount.py`；项目名就是 scope 名，不用配置）；
+  frontmatter `required_for: plan|execute` 的必读技能由 worker **直接内联进消息**，不靠模型想起；
+  计划固定带【能力拆分】，worker 解析成 `dev_tasks.decomposition`。
+
+## 手工联调编码通道（不碰生产）
+
+`python3 ~/work/cijian-agent/scripts/dev_channel_probe.py plan-exec cijian "<需求>"`——直接调工作树里的
+`_dev_plan` / `_dev_execute`，真模型、真仓库的 worktree，工作区和遥测都放临时目录，跑完自动清。
+改了 prompt / 技能 / 执行流程后、提交前用它验一遍（2026-12-17 P2 就是这么验的：get 重放 12-10 文案事故，
+计划正确定位到 model-explainer/frontend）。
+
+## 改生产 agent 代码的规矩（P2 学到的）
+
+`~/work/cijian-agent` 的主检出就是生产 agent 的代码目录（launchd 从那里启动；prompt 与 MCP 子进程每次任务
+从磁盘读），也是编码通道 `ship_to_main` 的合并目标。交互式开发一律在 worktree 里做
+（`git worktree add -b feat/x ~/work/.worktrees/cijian-agent origin/main`），提交时再合并进主检出并重启；
+主检出脏了会让微信里的「提交」在那一仓失败。api、mp 同理（脏主检出 → 合并失败）。
 
 ## 相关
 

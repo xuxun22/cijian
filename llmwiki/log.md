@@ -669,6 +669,24 @@ worker（新 ai/skillmount.py）：shared + 本项目 scope 拷进一次性工�
 落地在 cijian-skills 的 llmwiki 与 verify-and-ship 的 references/get.md。注意 get-dev 的 gate 每小时会把
 暂存区的一切提交推送，所以「提交」之前不要 git add。
 
+## [2026-12-17] decision | Agent 技能化升级 P3+P4：skill-creator/评测执行器落地，每周 wiki→技能演进引擎
+
+P3：vendor anthropics/skills@b9e19e6 到 cijian-skills/shared/skill-creator（Apache-2.0），run_eval /
+improve_description / run_loop 改写为 opencode run、删 quick_validate 的 PyYAML 依赖；cijian-agent 新增
+ai/skilleval.py（run_case/grade/aggregate/run_eval_set、确定性 checks + skill_loaded 闸门 + grader
+profile、≤3 用例×2 配置串行、deepseek/deepseek-flash）与 runner.extract_metrics；get-ownership /
+requirement-decomposition 各 2 条 evals + 基线（with 100% vs without 83.33% / 80%）+ 静态 review.html。
+P4：cijian-agent 新增 ai/skillevolve.py + worker _skill_evolve（reason=weekly 从 _skill_review 分派）：
+两个 wiki 的 log.md 增量 + 游标 <state>/skill-review.json → 按 metadata.sources 路由 → 回顾 profile
+只出 JSON → lint/元数据保留/drops_specifics/评测回归闸门（update ≥ old_skill 且旧断言不退；create 严格优于
+without_skill 且 skill_loaded 通过）→ 放行写技能仓并提交推送，不过闸门与 pinned/结构类进 proposals/，
+create 落隐藏草稿；get-library-release.sources 补 model-explainer.md。API 种下 sch_skill_evolve（周日 22:30，
+reason=weekly，不注入 recent_chat）。回放 12-09~12-10 wiki 增量通过：get-ownership 更新 + eval 追加，
+删反引号工具名的坏 op 进 proposals，二次运行 no-op，无效 JSON 保游标。测试：agent 382 项（新增 28）、
+api 238 项全绿。已提交上线：技能仓 541b625、agent 9b726df、api d620745（rebase 过当天合入的 longevity
+改动后 ff-only 合并；worker.py 冲突仅 import 行）；CI 绿、agent 已重启、worktree 已清。
+见 pages/agent-skills-plan.md。
+
 ## [2026-12-17] feat | 每日健康小贴士：HowToLiveLonger 子模块 + 每日 08:00 全家广播
 
 cijian 仓以 submodule 加入 `external/HowToLiveLonger`；API 新增 `longevity.tip`

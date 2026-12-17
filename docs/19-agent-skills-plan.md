@@ -1,6 +1,6 @@
 # 19 · Agent 技能化升级：技能上升为 agent 级能力
 
-> 状态：**已批准（2026-12-17，默认决策）· 实施中**——P0–P2 已上线（2026-12-17），P3、P4 待做（进度见 §12） · 日期：2026-12-17
+> 状态：**已批准（2026-12-17，默认决策）· 已落地**——P0–P4 已上线（2026-12-17，进度见 §12） · 日期：2026-12-17
 > 参考：anthropics/skills `skill-creator`（Apache-2.0，上游 b9e19e6）；Karpathy llmwiki（`llmwiki/HOME.md`）
 > 相关：`docs/13`（AI 任务平面）、`docs/14 §9.3 / §9.7`（技能、技能自改进）、`docs/15 §4.6`、`docs/16 P9`（公司↔家庭隔离）
 > 决策记录：`adr/ADR-010-agent-level-skills.md`
@@ -312,7 +312,8 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
 | P0 | ✅ 2026-12-17 | 探针 7 项全过；`cijian-skills` 已建（私有；远端为空，首次推送等「提交」） |
 | P1 | ✅ 2026-12-17 | `llmwiki` 合三为一、`verify-and-ship` 拆出；全局挂载；三处旧拷贝已删（get-dev 那处随首批提交） |
 | P2 | ✅ 2026-12-17 上线 | 技能仓 `aa10c32`、api `7c5bced`、mp `34ff93a`、agent `fdb3aad`、cijian 文档 `78ce284`；CI / Deploy 绿，agent 已重启，worktree 已清 |
-| P3、P4 | 待做 | — |
+| P3 | ✅ 2026-12-17 上线 | 技能仓 `541b625`、agent `9b726df`；`skill-creator` 移植 + `ai/skilleval.py` + 2 篇技能 evals 与基线；agent 新增 13 项测试 |
+| P4 | ✅ 2026-12-17 上线 | 技能仓 `541b625`、agent `9b726df`、api `d620745`；`ai/skillevolve.py` + worker `_skill_evolve` + API `sch_skill_evolve`；12-09~12-10 wiki 增量回放通过；agent 新增 15 项、api +1 项测试；CI / Deploy 绿，agent 已重启，worktree 已清 |
 
 **首批提交（2026-12-17）包含**：
 
@@ -369,6 +370,72 @@ aggregate(iteration 目录)                  → benchmark.json / md（上游脚
 3. **两份旧 llmwiki 对「get wiki 何时提交」写得不一致**：cijian 版（12-10）说在 cijian 侧任务里写完就
    `git add <具体文件>` 提交推送；get-dev 版说等用户回「提交」。**已统一（2026-12-17 爸爸定）：都等「提交」**，
    「cijian 侧写完就推」的例外取消——公司仓，没经人看过的东西不推，和 cijian 各仓一致。
+
+**P3 落地（skill-creator + 评测）：**
+
+- `cijian-skills/shared/skill-creator/`：vendor `anthropics/skills@b9e19e6`（Apache-2.0，保留 LICENSE）；
+  SKILL.md 加「OpenCode 适配」；`run_eval.py` / `improve_description.py` / `run_loop.py` 从
+  `claude -p` 改调 `opencode run`；删依赖 PyYAML 的 `quick_validate.py`；`aggregate_benchmark.py`
+  加 `--executor-model`。
+- cijian-agent：`ai/skilleval.py`（`run_case` / `grade` / `aggregate` / `run_eval_set`，确定性 checks +
+  `skill_loaded` 触发闸门 + grader profile `skill-grader`，成本护栏 ≤3 用例 × 2 配置、串行）；
+  `prompts/skill-eval.md`、`prompts/skill-grader.md`；`runner.extract_metrics()` 与
+  `run_dev(..., metrics_out=...)`；`tests/test_skill_eval.py` 13 项。
+- 评测用例与基线（`cijian-skills/evals/<id>/evals.json` + fixtures + `iterations/iteration-1/`）：
+  - `get-ownership` 2 条（文案归属重放、API 字段改名跨仓影响）：with 100% vs without 83.33%；
+  - `requirement-decomposition` 2 条（纯 bug 写「技能：无」、可重复做法新建 shared 技能）：
+    with 100% vs without 80%；
+  - 两篇 frontmatter 补 `metadata.evals`；静态报告 `review.html` 由 `eval-viewer/generate_review.py` 生成。
+  - lint 仍 0 错误、8 警告（其余 4 篇 active 技能尚无 evals）。
+
+**P4 落地（每周回顾）：**
+
+- cijian-agent `ai/skillevolve.py`（纯标准库）：`parse_log_entries` / `entries_after` 读两个 wiki 的
+  `log.md` 增量（游标 `<state>/skill-review.json` 存每个 scope 上次标题）、`route_entries` 按
+  `metadata.sources` 路由、`lint_skill_markdown`、`metadata_regressions`、`drops_specifics`、
+  `validate_eval_cases` / `append_eval_cases`、`judge_gate`、`write_proposal`、`append_skill_log`、
+  `render_prompt`。
+- worker：`_skill_review` 在 `reason=weekly` / `mode=evolve` 时转 `_skill_evolve`；回顾 profile
+  `prompts/skill-evolve.md` 只出 JSON `{note, ops}`；`_repo_skills` 汇总正文/遥测/evals/上次分；
+  `_skill_eval_gate` 跑 `skilleval.run_eval_set` + `judge_gate`；`_commit_skills_repo` 只提交本次路径并推送。
+- 闸门：lint + 元数据保留（scope/audience/state/required_for/evals/opencode/autoinvoke；update 不删旧
+  sources）+ 不许删反引号细节/工具名 + 评测回归（update：≥ `old_skill` 且旧通过断言不退；create：
+  严格优于 `without_skill` 且 `skill_loaded` 通过）；`create` 必须是隐藏草稿（`state: draft` +
+  `opencode/autoinvoke: false`）；pinned 与 `merge/split/archive/description` 只进
+  `proposals/<stamp>-<action>-<id>.md`；每次最多 4 个 op、新建 ≤1、update/create 必须带 `eval_cases`。
+- 配置：`cijian_wiki_dir`（默认 `~/work/cijian/llmwiki`）、`get_wiki_dir`（默认
+  `~/get/get-dev/wiki`）、`skill_eval_model`（默认 `deepseek/deepseek-flash`）；环境变量
+  `CIJIAN_CIJIAN_WIKI_DIR` / `CIJIAN_GET_WIKI_DIR` / `CIJIAN_SKILL_EVAL_MODEL`。
+- 回放验证（`tests/test_skill_evolve.py` 15 项 + 全量 agent 382 项绿，含 longevity 合入后的测试）：12-09~12-10 真实 wiki 增量
+  → 放行 `get-ownership` 更新并把重放用例追加进 `evals/get-ownership/evals.json`；删 `` `dev_pr_context` ``
+  的坏 op 被 `drops_specifics` 拦下进 `proposals/`；游标推进后二次运行 no-op；无效 JSON 保游标下轮重试；
+  评测闸门失败进提案；pinned 只提案；create 落隐藏草稿并写 evals。
+- cijian-api：`src/db.ts` 种下 `sch_skill_evolve`（`weekly "7 22:30"`，task `assistant.skill.review`，
+  payload `{"reason":"weekly","actor":"XuXun","scopes":["shared","cijian","get"]}`）；`scheduler.ts`
+  对 weekly/evolve 不注入 `recent_chat`；`test/skill-review.test.ts` 补周任务用例；
+  typecheck + build 通过，api 238 项绿（rebase 过 longevity 改动后）。
+- `get-library-release.metadata.sources` 补 `~/get/get-dev/wiki/repos/model-explainer.md`（发布链条目
+  在那一页），后续发布链 wiki 增量能路由到它。
+- 与 §6 的出入：本期只接 `log.md` 增量（未解析 get wiki 被改动页面 diff）；微信人工触发
+  「回顾一下技能」未单独接（每日 21:40 与纠正触发已有）；先观察几周再补。
+
+**P3/P4「提交」清单（已于 2026-12-17 完成）：**
+
+> 合入时主分支已前进（`637cd7d` 每日健康小贴士、`f5b58cc`），agent/api 在 worktree 里 rebase 过再
+> ff-only 合并；worker.py 唯一冲突是 import 行（longevity + skilleval/skillevolve 都保留）。
+
+1. `cijian-skills`：add + commit + push（`shared/skill-creator/`、两篇 evals/fixtures/iterations、
+   `get-ownership` / `requirement-decomposition` 的 `metadata.evals`、`get-library-release` 的 sources、
+   README、log）；确认 CI lint 绿。
+2. `cijian-agent`：worktree `feat/skill-creator` 提交（P3+P4 改动：`runner.py`、`worker.py`、`config.py`、
+   `prompts/skill-eval.md`、`skill-grader.md`、`skill-evolve.md`、`ai/skilleval.py`、`ai/skillevolve.py`、
+   `tests/test_skill_eval.py`、`tests/test_skill_evolve.py`）→ 合并进 `~/work/cijian-agent` main → push →
+   `launchctl kickstart -k "gui/$(id -u)/com.cijian.agent"` 重启并看日志。
+3. `cijian-api`：worktree `feat/skill-evolve` 提交（`db.ts`、`scheduler.ts`、两个测试）→ 合并进
+   `~/work/cijian-api` main → push（自动部署）→ 抽查 health 与 schedules 里有 `sch_skill_evolve`。
+4. `cijian`：commit + push 本批文档（docs/19、llmwiki 两处）；清掉两个 worktree 与分支
+   （`feat/skill-creator`、`feat/skill-evolve`），不要碰其他已存在的 worktree。
+5. 不用改 `repos.json` / `agent.env`：新配置都有默认值。
 
 ---
 

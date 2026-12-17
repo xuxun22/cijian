@@ -42,6 +42,14 @@
 - 修改工作流语义时，先 grep 全仓 `提交|推送`，把 HOME.md、SKILL.md、相关 pages 一起对齐。
 - 汇报里不要再出现「未推送，回『推送』」这类话术——直接按「提交」含 push 执行。
 
+## 2026-12-17 更正：生效文件已搬走
+
+上面的「单一生效文件」指 `.opencode/skill/llmwiki/SKILL.md`。2026-12-17 起（ADR-010，
+`docs/19-agent-skills-plan.md`）llmwiki 的唯一正文在 `~/work/cijian-skills/shared/llmwiki/SKILL.md`
+（agent 级技能仓，全局挂载，cijian 与 get 共用）；本仓的 `.opencode/skill/` 与
+`~/.config/opencode/skill/` 两处拷贝已删，`llmwiki/SKILL.md` 仍是指针。
+「提交前检查清单」同时拆成了独立技能 `verify-and-ship`。原文保留不删。
+
 ## 相关
 
 - [devflow-push-main](devflow-push-main.md)：微信 dev 通道的「提交」= 合并 main + push + 部署（同一语义）

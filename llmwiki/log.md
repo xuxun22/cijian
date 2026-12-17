@@ -630,3 +630,23 @@ cijian 这边 get-mr-loop / get-takeover 顶部加指针、补 5 条实现坑的
 （当时没回头复核），issue 上出现重复。12-11 发现后删掉误发的那条（note 223），保留信息更全的一条。
 预防：复现/排查脚本一律给写接口打桩（`issue_note` / `mr_note` / `create_draft_mr`），或先确认目标方法
 不会被调用；补发任何回帖前先重新拉一遍现状。get-dev 正本页不受影响（它记的是机制，不是这次操作）。
+
+## [2026-12-17] overview | Agent 技能化升级设计稿（docs/19）：技能上升为 agent 级能力，待批准
+
+盘点技能现状（散落 6 处、三份 llmwiki、做法写死在 15 个 profile 里）与全部核心能力，逐项标保持/改/拆。
+方案：新建私有仓 cijian-skills（shared + projects/cijian + projects/get），交互会话全局挂载、自动通道
+由 worker 按 scope 拷贝装配（P9 不变）；计划新增【能力拆分】段落并由 worker 校验；移植 skill-creator
+（两个脚本依赖 claude -p 需重写为 opencode 版）；每周回顾从 wiki 增量演进技能，过评测回归闸门才落盘。
+核对出的 opencode 事实：dev/plan profile 的 `*` deny 把 skill 也挡了；isolate_config 后全局 skills 不可见；
+extract_skill_ids 只认 family- 前缀。见 pages/agent-skills-plan.md。
+
+## [2026-12-17] deploy | Agent 技能化升级 P0+P1：建技能仓 cijian-skills，llmwiki 合三为一，全局挂载
+
+爸爸批准 docs/19（默认决策），落 ADR-010。P0：探针 cijian-skills/scripts/probe_skill_loading.py 在 opencode v2.3.0
+上 7 项全过（一次性工作区的 .opencode/skills/ 在隔离配置下可加载；profile 的 * deny 会挡 skill，deny 之后放行才行；
+自定义 metadata 不报错；autoinvoke:false 不广告）。P1：新建私有仓 cijian-skills（远端为空，首次推送等「提交」），
+shared/llmwiki（正文 + references/cijian.md、get.md）取代三份拷贝，shared/verify-and-ship 承接原 llmwiki §5 清单；
+全局 opencode.json 的 skills 数组挂三个 scope（备份 .backup-skills-mount-20261217）；cijian 项目级副本与
+~/.config/opencode/skill 旧拷贝已删（旧全局拷贝还停在 11-18 的「推送等推送」版本）。
+验证：cijian / get-dev / cijian-api 三个目录加载到同一份技能。get-dev 的副本与 AGENTS.md 随提交一并删改
+（它的 gate 每小时会把暂存区的一切提交推送，所以不能先 git rm 放着）。见 pages/agent-skills-plan.md。

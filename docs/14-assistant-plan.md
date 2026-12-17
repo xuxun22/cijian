@@ -210,6 +210,9 @@ family/assistant/
 - 对话里通过 `skill_list / skill_read / skill_write / skill_delete` 四个 MCP 工具增删改，不需要 shell / 文件权限；
 - 改完 worker 检测到 skills 目录变脏，串行 commit + push（`assistant: skills update`）；
 - 全局 `~/.config/opencode/skills` 里的开发技能用 `skill` 权限挡在外面，只放 `family-*`。
+- **开发技能不在对话里，也不在项目仓里**（2026-12-17，ADR-010）：llmwiki、verify-and-ship 这类开发技能统一放在
+  agent 级技能仓 `~/work/cijian-skills`（`shared/` + `projects/<项目>/`），全局挂载给交互会话；对话通道照旧只放 `family-*`。
+  开发技能与家庭技能的拆分判据、挂载矩阵、评测与定期回顾见 `docs/19-agent-skills-plan.md`。
 
 **权限**：对话 agent 只保留 `cijian_*` 与 `family-*` 技能；去掉 read/glob/grep，`external_directory` 只允许技能目录。这从结构上消灭了「翻实现、讲权限」的行为。
 

@@ -327,6 +327,9 @@ sequenceDiagram
 
 ### 4.6 技能（可增删改、会自己改进、也能回滚）
 
+> 2026-12-17 起开发类技能（llmwiki、verify-and-ship 等）迁到 agent 级技能仓 `cijian-skills`，由全局配置挂载给交互会话，
+> 不在本节范围内；见 ADR-010 与 `docs/19-agent-skills-plan.md`。本节的家庭技能机制不变，`docs/19` P4 起并入同一个回顾引擎。
+
 ```mermaid
 flowchart LR
     A["微信：以后周报按这个格式"] --> B["对话模型"]

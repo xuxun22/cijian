@@ -1,8 +1,9 @@
 # Harness 规则：改动的「完成定义」
 
 > 2026-10-22 · 类别：howto · 仓库：全部 · 状态：现行
-> 本页是 cijian 全部代码改动的强制关卡。SKILL.md 已内置此清单（OpenCode skill `llmwiki`），
-> agent 提交前必须逐条执行；CI 是最终防线，红了必须修，禁止绕过或放宽。
+> 本页是 cijian 全部代码改动的强制关卡。清单的可执行版本在 OpenCode skill `verify-and-ship`
+> （`~/work/cijian-skills/shared/verify-and-ship/`，全局挂载；2026-12-17 前内置在 `llmwiki` skill 的 §5），
+> 提交前必须逐条执行；CI 是最终防线，红了必须修，禁止绕过或放宽。
 
 ## 一、每仓校验命令（全绿才准 push）
 
@@ -12,6 +13,7 @@
 | cijian-site | `npm run build` | Astro 全站构建（含打印工作台）零错误 |
 | cijian-agent | `python3 -m compileall -q cijian_agent && ruff check cijian_agent` | 语法 + lint（ruff 规则见 pyproject） |
 | cijian（文档） | 目视核对 `llmwiki/index.md`、`log.md` 与 docs 交叉引用一致 | 无 CI，靠 agent 自查 |
+| cijian-skills | `python3 scripts/lint_skills.py` | 技能结构：scope / ID / frontmatter / 密钥 |
 
 push 之后：`gh run list -R xuxun22/<repo> --limit 1` 必须 success；
 cijian-api 推 main 后 5 分钟内服务器自拉取部署 → 抽查 `https://api.whereami.cn/api/health`。
@@ -61,5 +63,6 @@ cijian-api 推 main 后 5 分钟内服务器自拉取部署 → 抽查 `https://
 | api 类型 + 集成测试 | GitHub Actions `CI`（setup-node 24 → typecheck → test → build） |
 | site 构建 | GitHub Actions `CI`（npm ci → build） |
 | agent 语法 + lint | GitHub Actions `CI`（ruff check + compileall） |
-| 产品判定 1–12 | OpenCode skill `llmwiki`（本页 + HOME 清单，agent 开工/收工强制走查） |
+| 产品判定 1–12 | OpenCode skill `verify-and-ship`（本页 + HOME 清单，开工/收工强制走查；2026-12-17 前在 `llmwiki` skill 里） |
+| 技能结构（cijian-skills） | 技能仓 `scripts/lint_skills.py` + GitHub Actions `CI` |
 | 部署健康 | 服务器 `cijian-deploy.timer`（5min 拉取）+ api healthcheck（compose） |

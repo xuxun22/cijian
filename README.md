@@ -15,6 +15,7 @@
 | `cijian-api` | 单口令登录、文件收发（TTL 临时存储）、打印任务调度 | 腾讯云服务器 |
 | `cijian-agent` | 任务守护进程：纯出站拉取任务 → 执行（打印）→ 上报 | 每个打印机地点一台 |
 | `cijian-mp` | 微信小程序：相册/聊天文件 → 家里打印机 | 微信（个人主体） |
+| `cijian-skills` | 助手的技能库（agent 级 OpenCode 技能）：开发/编码用的「做法」，`shared/` + `projects/<项目>/` | 本地 `~/work/cijian-skills`，全局挂载；无部署（下一次任务生效） |
 | `cijian-family-wiki` | 家庭记忆 Wiki（**私有内容仓**，非代码）：Agent 维护，API 零 wiki 原文 | GitHub private + agent 本地克隆 |
 
 ## 目录
@@ -36,7 +37,11 @@ docs/
 ├── 13-ai-agent-plan.md      Agent AI 任务平面
 ├── 14-assistant-plan.md     家庭助手（微信对话 / 提醒 / 技能 / 记忆 / 编码通道）
 ├── 15-assistant-architecture.md  助手架构与排障
-├── adr/                     架构决策记录 ADR-001 ~ 009
+├── 16-get-takeover-plan.md    get 产品线接管（issue → 方案 → 实现 → Draft MR）
+├── 17-exercise-plan.md        错题本
+├── 18-weekend-outing.md       周末亲子活动
+├── 19-agent-skills-plan.md    Agent 技能化升级（技能上升为 agent 级能力；技能正文在 ~/work/cijian-skills）
+├── adr/                     架构决策记录 ADR-001 ~ 010
 └── research/                调研素材
 
 llmwiki/                     开发经验维基（LLM 维护，Karpathy 模式，本仓根目录）
@@ -44,7 +49,6 @@ llmwiki/                     开发经验维基（LLM 维护，Karpathy 模式�
 ├── index.md · log.md          条目目录 + 时间线
 └── pages/                     总览 / 部署实录 / 打印管线 / 踩坑记录 / 记忆分层
 
-.opencode/skill/llmwiki/     OpenCode skill 定义（同时装到 ~/.config/opencode/skill/llmwiki/）
 repos.yaml                   代码仓清单（建仓脚本的数据源）
 scaffold/                    各仓最小骨架（README + CI，无业务逻辑）
 scripts/bootstrap-repos.sh   按 repos.yaml 自动建仓并推送

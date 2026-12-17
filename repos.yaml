@@ -26,3 +26,8 @@ repos:
     visibility: private
     description: 此间微信小程序（原生 TypeScript）—— 打卡 / 闪光 / 打印 / 开发看板
     source: ../cijian-mp
+
+  - name: cijian-skills
+    visibility: private
+    description: 此间助手的技能库——agent 级 OpenCode 技能（shared + projects/<项目>），全局挂载
+    source: ""

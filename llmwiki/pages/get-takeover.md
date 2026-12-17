@@ -22,10 +22,11 @@
 - **get-dev 资产可复用**：wiki（9/9 仓页面 + system-architecture 跨仓影响表 +
   verification-loops + local-e2e + dev-principles）、`agent/verify.d/*.sh` 12 个实测验证脚本、
   `agent/gitlab.py` 纯 stdlib GitLab 客户端。
-- **get-dev 有自己的项目级 llmwiki skill**（`~/get/get-dev/.opencode/skill/llmwiki/SKILL.md`，
-  2026-11-19 建）：交互会话在 get-dev 目录里维护 wiki 用（查/记/lint/桩整备，英文条目、
-  log 带 HH:MM）。它只进交互会话——自动 dev 通道的一次性 workspace 不装 skill（P9 隔离
-  不变）。
+- ~~**get-dev 有自己的项目级 llmwiki skill**（`~/get/get-dev/.opencode/skill/llmwiki/SKILL.md`，
+  2026-11-19 建）~~ **已过时（2026-12-17）**：项目级副本已删，并入 agent 级技能仓
+  `~/work/cijian-skills/shared/llmwiki`（全局挂载，cijian 与 get 共用一份正文；见 ADR-010 与
+  [agent-skills-plan](agent-skills-plan.md)）。原文：交互会话在 get-dev 目录里维护 wiki 用（查/记/lint/桩整备，
+  英文条目、log 带 HH:MM）；它只进交互会话——自动 dev 通道的一次性 workspace 不装 skill（P9 隔离不变）。
 
 ## 一期落地清单（2026-11-19，全部 harness 绿）
 

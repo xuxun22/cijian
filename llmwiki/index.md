@@ -20,6 +20,7 @@
 - [jev-evaluation](pages/jev-evaluation.md) — **Jev（TypeSafe System One 判别模型）适用性调研：家里出口 451 地区限制，只能从 api 服务器调**；契合点=意图路由/反馈解析这类「乱文本→有限选项」，不适合生成/看图读题/算术；含离线评测与 fail-open 约束（未实施）
 - [local-decision-models](pages/local-decision-models.md) — **本机实测：Ollaya + laya:multilingual 跑得动（2.3GB、单问 26ms、3 问 111ms），但 8 类意图仅 50.8%、write noul AUC 0.54 ≈ 随机；只能做非状态性 fallback，不能替代正则**；含对比、安装/迁移、中文证据与评测坑
 - [dev-plan-approval](pages/dev-plan-approval.md) — 编码通道计划先行 + 小程序开发看板；JWT/企微身份绑定、同毫秒排序坑
+- [agent-skills-plan](pages/agent-skills-plan.md) — **Agent 技能化升级（已批准、实施中；正本 docs/19 + ADR-010）**：技能散落 6 处的盘点、代码/技能拆分判据、opencode 技能加载实测事实（profile 的 `*` deny 会挡 skill、一次性工作区用 `.opencode/skills/`、隔离后全局 skills 不可见）
 - [env-and-secrets](pages/env-and-secrets.md) — 密钥与口令的存放位置、轮换方法
 
 ## 踩坑（gotcha）

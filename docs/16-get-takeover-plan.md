@@ -308,7 +308,9 @@ curl -sS -X POST "$CIJIAN_API_URL/api/agents/dev/intake" \
   （claim/worktree/finish…）保留不删（无害，二期评论响应可能复用 gitlab.py 逻辑）。
 - **交互式 wiki 维护**走项目级 skill：`~/get/get-dev/.opencode/skill/llmwiki/`（查/记/lint/
   P4.7 桩条目整备；随 get-dev 仓提交）。只在交互会话生效，不进自动通道的一次性 workspace
-  （P9 隔离不变）。
+  （P9 隔离不变）。（2026-12-17 更正：项目级副本已并入 agent 级技能仓
+  `cijian-skills/shared/llmwiki`，由全局配置挂载给交互会话，见 ADR-010；「不进一次性 workspace」
+  自 `docs/19` P2 起改为「只装配 shared + get 两个 scope」，隔离边界不变。）
 
 ### P9 · 隔离边界（公司 ↔ 家庭，双向）
 
@@ -316,7 +318,7 @@ curl -sS -X POST "$CIJIAN_API_URL/api/agents/dev/intake" \
 
 | 来源 | 实际情况 |
 |---|---|
-| 技能（含 llmwiki skill） | workspace 无 `.opencode/skill/`；`isolate_config` 把全局 `~/.config/opencode` 指到 workspace 内空目录 → 不可见 |
+| 技能（含 llmwiki skill） | workspace 无 `.opencode/skill/`；`isolate_config` 把全局 `~/.config/opencode` 指到 workspace 内空目录 → 不可见。`docs/19` P2 起改为只装配 `shared` + `get` 两个 scope（cijian、family、交互专用技能仍不可见） |
 | 家庭能力（31 个 MCP 工具） | `run_dev` 不挂能力 MCP、不带任何家庭令牌 |
 | 家庭记忆（preferences/facts/notes） | 只注入 assistant-chat 的持久 home，编码通道不注入 |
 | llmwiki / family wiki / cijian docs | 不挂进 workspace；P6 只复制 get-dev 的 wiki |

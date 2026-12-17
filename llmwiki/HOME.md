@@ -14,7 +14,7 @@
 |---|---|---|
 | 原始素材 | 各代码仓的 git 历史、服务器、日志 | **不可变**，只读不改 |
 | wiki 本体 | 本目录 `pages/*.md` + `index.md` + `log.md` | **LLM 全权维护** |
-| schema | `SKILL.md`（已安装为 OpenCode skill） | 约定与工作流，人机共同演化 |
+| schema | OpenCode skill `llmwiki`（正文在 `~/work/cijian-skills/shared/llmwiki/`，全局挂载；本目录的 `SKILL.md` 只是指针） | 约定与工作流，人机共同演化 |
 
 ## 工作流
 
